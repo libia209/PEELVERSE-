@@ -12,7 +12,7 @@
   function syncNav(route) {
     document.querySelectorAll('[data-route]').forEach((el) => {
       const key = el.dataset.route;
-      el.classList.toggle('active', key === route || (route === 'lab' && key === 'lab') || (['ingredients', 'process', 'science'].includes(route) && key === 'lab'));
+      el.classList.toggle('active', key === route);
     });
   }
 
@@ -58,6 +58,98 @@
     const view = document.getElementById('appView');
     if (!view) return;
     view.innerHTML = `
+      <style>
+        .about-peelverse-card {
+          display: grid;
+          grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+          gap: clamp(28px, 4vw, 56px);
+          align-items: center;
+          margin: 40px 0 12px;
+          padding: clamp(24px, 3vw, 38px);
+          background: #f5f9f3;
+          border: 1px solid #dfebdc;
+          border-radius: 12px;
+        }
+        .about-peelverse-copy { min-width: 0; }
+        .about-peelverse-kicker {
+          display: block;
+          margin-bottom: 8px;
+          color: #7a846e;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+        .about-peelverse-title {
+          margin: 0 0 18px;
+          color: #28613d;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: clamp(2rem, 4vw, 3.1rem);
+          font-weight: 600;
+          line-height: 1.08;
+        }
+        .about-peelverse-text {
+          margin: 0;
+          color: #35503b;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-size: 0.94rem;
+          line-height: 1.78;
+          text-align: justify;
+        }
+        .about-peelverse-visual {
+          position: relative;
+          min-height: 420px;
+          margin: 0;
+          overflow: hidden;
+          border: 1px solid #d9e7d6;
+          border-radius: 10px;
+          background: #edf4ea;
+        }
+        .about-peelverse-visual img {
+          width: 100%;
+          height: 100%;
+          min-height: 420px;
+          display: block;
+          object-fit: cover;
+        }
+        .about-peelverse-visual figcaption {
+          position: absolute;
+          right: 12px;
+          bottom: 12px;
+          max-width: calc(100% - 24px);
+          padding: 6px 9px;
+          border: 1px solid rgba(40,97,61,0.12);
+          border-radius: 4px;
+          background: rgba(255,255,255,0.88);
+          color: #28613d;
+          font-family: 'Be Vietnam Pro', sans-serif;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        @media (max-width: 900px) {
+          .about-peelverse-card {
+            grid-template-columns: 1fr;
+            gap: 22px;
+            margin-top: 28px;
+          }
+          .about-peelverse-visual,
+          .about-peelverse-visual img {
+            min-height: 280px;
+          }
+          .about-peelverse-text { text-align: left; }
+        }
+        @media (max-width: 520px) {
+          .about-peelverse-card { padding: 18px 14px; }
+          .about-peelverse-title { font-size: 2rem; }
+          .about-peelverse-text { font-size: 0.88rem; line-height: 1.68; }
+          .about-peelverse-visual,
+          .about-peelverse-visual img { min-height: 220px; }
+        }
+      </style>
+
       <section class="editorial-hero">
         <div class="editorial-hero-copy">
           <span class="eyebrow-tag">PEELVERSE • FROM PEEL TO PURPOSE</span>
@@ -70,6 +162,20 @@
         </div>
         <figure class="editorial-hero-figure">
           <div class="editorial-figure-frame"><img src="assets/images/hero-peel.jpg" alt="Vỏ cam PEELVERSE"></div>
+        </figure>
+      </section>
+
+      <section id="about-peelverse" class="about-peelverse-card" aria-labelledby="about-peelverse-title">
+        <div class="about-peelverse-copy">
+          <span class="about-peelverse-kicker">Khởi nguồn dự án</span>
+          <h2 id="about-peelverse-title" class="about-peelverse-title">Về PEELVERSE</h2>
+          <p class="about-peelverse-text">PEELVERSE được hình thành từ những trải nghiệm thực tế trong môi trường học đường nội trú của chúng tôi. Tại đây, chúng tôi cùng nhau học tập, sinh hoạt và chia sẻ những khoảnh khắc thường ngày. Trong đó, giờ ăn không chỉ là thời gian nghỉ ngơi mà còn là khoảng thời gian mọi người có thể thoải mái trò chuyện, gắn kết và chia sẻ niềm vui cùng nhau.<br><br>
+          Tuy nhiên, qua quá trình sinh hoạt, chúng tôi nhận thấy bàn ăn thường xuất hiện những mùi khó chịu, ảnh hưởng đến trải nghiệm của mọi người. Bên cạnh đó, một lượng lớn vỏ trái cây, đặc biệt là vỏ cam, quýt sau mỗi bữa ăn thường bị bỏ đi. Nếu không được xử lý kịp thời, những loại rác hữu cơ này có thể phân hủy, phát sinh mùi hôi và gây ảnh hưởng đến môi trường xung quanh.<br><br>
+          Từ những quan sát gần gũi ấy, chúng tôi bắt đầu đặt ra câu hỏi: Liệu những thứ tưởng chừng như bỏ đi có thể trở thành một giải pháp hữu ích cho chính vấn đề chúng ta đang gặp phải? Đó cũng chính là nguồn cảm hứng để PEELVERSE ra đời – một dự án hướng đến việc tận dụng vỏ trái cây để nghiên cứu, phát triển sản phẩm hỗ trợ làm sạch bề mặt bàn ăn, đồng thời góp phần giảm thiểu rác thải hữu cơ và lan tỏa ý thức bảo vệ môi trường từ những hành động nhỏ trong cuộc sống hằng ngày.</p>
+        </div>
+        <figure class="about-peelverse-visual">
+          <img src="assets/images/about-lab.jpg" alt="Học sinh đang thực hành nghiên cứu và trải nghiệm cùng PEELVERSE">
+          <figcaption>Hoạt động thực hành tại PEELVERSE</figcaption>
         </figure>
       </section>
     `;
@@ -107,6 +213,18 @@
       if (routeEl) {
         event.preventDefault();
         navigate(routeEl.dataset.route);
+        return;
+      }
+
+      const scrollEl = event.target.closest('[data-scroll-to]');
+      if (scrollEl) {
+        event.preventDefault();
+        if (currentRoute !== 'home') {
+          navigate('home');
+          setTimeout(() => document.getElementById(scrollEl.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+        } else {
+          document.getElementById(scrollEl.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
     });
 

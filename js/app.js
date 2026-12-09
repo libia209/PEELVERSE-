@@ -6,7 +6,7 @@
 
   function getRouteFromUrl() {
     const route = new URLSearchParams(window.location.search).get('route');
-    return ['home', 'lab', 'ingredients', 'process', 'science', 'game'].includes(route) ? route : 'home';
+    return ['home', 'about', 'lab', 'ingredients', 'process', 'science', 'game'].includes(route) ? route : 'home';
   }
 
   function syncNav(route) {
@@ -58,13 +58,34 @@
     const view = document.getElementById('appView');
     if (!view) return;
     view.innerHTML = `
+      <section class="editorial-hero">
+        <div class="editorial-hero-copy">
+          <span class="eyebrow-tag">PEELVERSE • FROM PEEL TO PURPOSE</span>
+          <h1 class="editorial-hero-title">Tận dụng vỏ trái cây cho các giải pháp nghiên cứu và làm sạch hằng ngày.</h1>
+          <p class="editorial-hero-desc">Khám phá nguyên liệu, quy trình, kiến thức khoa học và mô phỏng PEELVERSE.</p>
+          <div class="editorial-hero-actions">
+            <button type="button" class="btn btn-primary" data-route="lab">Vào Phòng Lab</button>
+            <button type="button" class="btn btn-secondary" data-route="game">Mở Mô phỏng</button>
+          </div>
+        </div>
+        <figure class="editorial-hero-figure">
+          <div class="editorial-figure-frame"><img src="assets/images/hero-peel.jpg" alt="Vỏ cam PEELVERSE"></div>
+        </figure>
+      </section>
+    `;
+  }
+
+  function renderAbout() {
+    const view = document.getElementById('appView');
+    if (!view) return;
+    view.innerHTML = `
       <style>
         .about-peelverse-card {
           display: grid;
           grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
           gap: clamp(24px, 3.5vw, 44px);
           align-items: center;
-          margin: 40px 0 12px;
+          margin: 0;
           padding: clamp(24px, 3vw, 38px);
           background: #f5f9f3;
           border: 1px solid #dfebdc;
@@ -131,11 +152,7 @@
           text-transform: uppercase;
         }
         @media (max-width: 900px) {
-          .about-peelverse-card {
-            grid-template-columns: 1fr;
-            gap: 22px;
-            margin-top: 28px;
-          }
+          .about-peelverse-card { grid-template-columns: 1fr; gap: 22px; }
           .about-peelverse-visual,
           .about-peelverse-visual img { min-height: 280px; }
           .about-peelverse-text { text-align: left; }
@@ -149,32 +166,24 @@
         }
       </style>
 
-      <section class="editorial-hero">
-        <div class="editorial-hero-copy">
-          <span class="eyebrow-tag">PEELVERSE • FROM PEEL TO PURPOSE</span>
-          <h1 class="editorial-hero-title">Tận dụng vỏ trái cây cho các giải pháp nghiên cứu và làm sạch hằng ngày.</h1>
-          <p class="editorial-hero-desc">Khám phá nguyên liệu, quy trình, kiến thức khoa học và mô phỏng PEELVERSE.</p>
-          <div class="editorial-hero-actions">
-            <button type="button" class="btn btn-primary" data-route="lab">Vào Phòng Lab</button>
-            <button type="button" class="btn btn-secondary" data-route="game">Mở Mô phỏng</button>
-          </div>
+      <div class="page-hero-header">
+        <div>
+          <span class="eyebrow-tag">KHỞI NGUỒN DỰ ÁN</span>
+          <h1 class="page-title">Về PEELVERSE</h1>
         </div>
-        <figure class="editorial-hero-figure">
-          <div class="editorial-figure-frame"><img src="assets/images/hero-peel.jpg" alt="Vỏ cam PEELVERSE"></div>
-        </figure>
-      </section>
+      </div>
 
       <section id="about-peelverse" class="about-peelverse-card" aria-labelledby="about-peelverse-title">
         <div class="about-peelverse-copy">
-          <span class="about-peelverse-kicker">Khởi nguồn dự án</span>
-          <h2 id="about-peelverse-title" class="about-peelverse-title">Về PEELVERSE</h2>
-          <p class="about-peelverse-text">PEELVERSE được hình thành từ những trải nghiệm thực tế trong môi trường học đường nội trú của chúng tôi. Tại đây, chúng tôi cùng nhau học tập, sinh hoạt và chia sẻ những khoảnh khắc thường ngày. Trong đó, giờ ăn không chỉ là thời gian nghỉ ngơi mà còn là khoảng thời gian mọi người có thể thoải mái trò chuyện, gắn kết và chia sẻ niềm vui cùng nhau.<br><br>
-          Tuy nhiên, qua quá trình sinh hoạt, chúng tôi nhận thấy bàn ăn thường xuất hiện những mùi khó chịu, ảnh hưởng đến trải nghiệm của mọi người. Bên cạnh đó, một lượng lớn vỏ trái cây, đặc biệt là vỏ cam, quýt sau mỗi bữa ăn thường bị bỏ đi. Nếu không được xử lý kịp thời, những loại rác hữu cơ này có thể phân hủy, phát sinh mùi hôi và gây ảnh hưởng đến môi trường xung quanh.<br><br>
-          Từ những quan sát gần gũi ấy, chúng tôi bắt đầu đặt ra câu hỏi: Liệu những thứ tưởng chừng như bỏ đi có thể trở thành một giải pháp hữu ích cho chính vấn đề chúng ta đang gặp phải? Đó cũng chính là nguồn cảm hứng để PEELVERSE ra đời – một dự án hướng đến việc tận dụng vỏ trái cây để nghiên cứu, phát triển sản phẩm hỗ trợ làm sạch bề mặt bàn ăn, đồng thời góp phần giảm thiểu rác thải hữu cơ và lan tỏa ý thức bảo vệ môi trường từ những hành động nhỏ trong cuộc sống hằng ngày.</p>
+          <span class="about-peelverse-kicker">Câu chuyện của chúng tôi</span>
+          <h2 id="about-peelverse-title" class="about-peelverse-title">Từ trải nghiệm thường ngày đến ý tưởng xanh</h2>
+          <p class="about-peelverse-text">PEELVERSE được hình thành từ những trải nghiệm thực tế trong môi trường học đường nội trú của chúng tôi. Tại đây, chúng tôi cùng nhau học tập, sinh hoạt và chia sẻ những khoảnh khắc thường ngày. Trong đó, giờ ăn không chỉ là thời gian nghỉ ngơi mà còn là khoảng thời gian mọi người có thể thoải mái trò chuyện, gắn kết và chia sẻ niềm vui cùng nhau.</p>
+          <p class="about-peelverse-text" style="margin-top:16px;">Tuy nhiên, qua quá trình sinh hoạt, chúng tôi nhận thấy bàn ăn thường xuất hiện những mùi khó chịu, ảnh hưởng đến trải nghiệm của mọi người. Bên cạnh đó, một lượng lớn vỏ trái cây, đặc biệt là vỏ cam, quýt sau mỗi bữa ăn thường bị bỏ đi. Nếu không được xử lý kịp thời, những loại rác hữu cơ này có thể phân hủy, phát sinh mùi hôi và gây ảnh hưởng đến môi trường xung quanh.</p>
+          <p class="about-peelverse-text" style="margin-top:16px;">Từ những quan sát gần gũi ấy, chúng tôi bắt đầu đặt ra câu hỏi: Liệu những thứ tưởng chừng như bỏ đi có thể trở thành một giải pháp hữu ích cho chính vấn đề chúng ta đang gặp phải? Đó cũng chính là nguồn cảm hứng để PEELVERSE ra đời – một dự án hướng đến việc tận dụng vỏ trái cây để nghiên cứu, phát triển sản phẩm hỗ trợ làm sạch bề mặt bàn ăn, đồng thời góp phần giảm thiểu rác thải hữu cơ và lan tỏa ý thức bảo vệ môi trường từ những hành động nhỏ trong cuộc sống hằng ngày.</p>
         </div>
         <figure class="about-peelverse-visual">
-          <img src="assets/images/1796389027765_7459579527107230676_7459579527107230676_4b207ef290ceeb3d43a5d63af8aa4557.jpg?v=2" alt="Học sinh thực hành trong hoạt động PEELVERSE">
-          <figcaption>Hoạt động thực hành tại PEELVERSE</figcaption>
+          <img src="assets/images/1796389027765_7459579527107230676_7459579527107230676_4b207ef290ceeb3d43a5d63af8aa4557.jpg?v=2" alt="Học sinh trong giờ ăn tại môi trường nội trú">
+          <figcaption>Hoạt động thường ngày tại trường nội trú</figcaption>
         </figure>
       </section>
     `;
@@ -197,6 +206,9 @@
     } else if (route === 'game') {
       currentRoute = 'game';
       renderGame();
+    } else if (route === 'about') {
+      currentRoute = 'about';
+      renderAbout();
     } else {
       currentRoute = 'home';
       renderHome();
@@ -212,23 +224,12 @@
       if (routeEl) {
         event.preventDefault();
         navigate(routeEl.dataset.route);
-        return;
-      }
-
-      const scrollEl = event.target.closest('[data-scroll-to]');
-      if (scrollEl) {
-        event.preventDefault();
-        if (currentRoute !== 'home') {
-          navigate('home');
-          setTimeout(() => document.getElementById(scrollEl.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
-        } else {
-          document.getElementById(scrollEl.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
       }
     });
 
     const route = getRouteFromUrl();
     if (route === 'game') navigate('game');
+    else if (route === 'about') navigate('about');
     else if (['lab', 'ingredients', 'process', 'science'].includes(route)) {
       labTab = route === 'lab' ? 'ingredients' : route;
       navigate('lab');

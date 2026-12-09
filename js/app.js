@@ -61,8 +61,8 @@
       <style>
         .about-peelverse-card {
           display: grid;
-          grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-          gap: clamp(28px, 4vw, 56px);
+          grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+          gap: clamp(24px, 3.5vw, 44px);
           align-items: center;
           margin: 40px 0 12px;
           padding: clamp(24px, 3vw, 38px);
@@ -136,9 +136,7 @@
             margin-top: 28px;
           }
           .about-peelverse-visual,
-          .about-peelverse-visual img {
-            min-height: 280px;
-          }
+          .about-peelverse-visual img { min-height: 280px; }
           .about-peelverse-text { text-align: left; }
         }
         @media (max-width: 520px) {
@@ -174,7 +172,7 @@
           Từ những quan sát gần gũi ấy, chúng tôi bắt đầu đặt ra câu hỏi: Liệu những thứ tưởng chừng như bỏ đi có thể trở thành một giải pháp hữu ích cho chính vấn đề chúng ta đang gặp phải? Đó cũng chính là nguồn cảm hứng để PEELVERSE ra đời – một dự án hướng đến việc tận dụng vỏ trái cây để nghiên cứu, phát triển sản phẩm hỗ trợ làm sạch bề mặt bàn ăn, đồng thời góp phần giảm thiểu rác thải hữu cơ và lan tỏa ý thức bảo vệ môi trường từ những hành động nhỏ trong cuộc sống hằng ngày.</p>
         </div>
         <figure class="about-peelverse-visual">
-          <img src="assets/images/about-lab.jpg" alt="Học sinh đang thực hành nghiên cứu và trải nghiệm cùng PEELVERSE">
+          <img src="assets/images/about-lab.jpg" alt="Học sinh thực hành trong hoạt động PEELVERSE">
           <figcaption>Hoạt động thực hành tại PEELVERSE</figcaption>
         </figure>
       </section>
@@ -211,7 +209,7 @@
     document.addEventListener('click', (event) => {
       const routeEl = event.target.closest('[data-route]');
       if (routeEl) {
-        event.preventDefault();
+        event.preventEventDefault();
         navigate(routeEl.dataset.route);
         return;
       }

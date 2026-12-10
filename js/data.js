@@ -22,7 +22,7 @@ window.PEELVERSE_DATA = {
       accent: '#EA580C',
       accentSoft: '#FFF3E8',
       image: 'assets/images/Uong-Nuoc-Vo-Cam-Gia.jpg',
-      hotspot: { x: 25, y: 18 },
+      hotspot: { x: 25, y: 28 },
       shortRole: 'Tạo mùi thơm cam tươi mát, hỗ trợ hòa tan vết bẩn dầu mỡ và chống oxy hóa.',
       compounds: [
         {
@@ -44,8 +44,8 @@ window.PEELVERSE_DATA = {
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#CA8A04',
       accentSoft: '#FEFCE8',
-      image: 'assets/images/ing-citrus.jpg',
-      hotspot: { x: 77, y: 18 },
+      image: 'assets/images/ing-lemon.jpg',
+      hotspot: { x: 76, y: 28 },
       shortRole: 'Bổ sung axit tự nhiên giúp loại bỏ cặn khoáng, vết bẩn và tăng hương thơm thanh mát.',
       compounds: [
         {
@@ -67,8 +67,8 @@ window.PEELVERSE_DATA = {
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#D97706',
       accentSoft: '#FFF7ED',
-      image: 'assets/images/Quy trình chế biến vỏ quýt tươi sạch.png',
-      hotspot: { x: 15, y: 46 },
+      image: 'assets/images/ing-tangerine.jpg',
+      hotspot: { x: 16, y: 56 },
       shortRole: 'Giàu tinh dầu thơm tự nhiên giúp hòa tan dầu mỡ nhẹ và bổ sung hợp chất chống oxy hóa.',
       compounds: [
         {
@@ -91,7 +91,7 @@ window.PEELVERSE_DATA = {
       accent: '#0284C7',
       accentSoft: '#EFF8FF',
       image: 'assets/images/phan-biet-giam-tao-voi-cac-loai-giam-khac-11.jpg',
-      hotspot: { x: 87, y: 44 },
+      hotspot: { x: 83, y: 54 },
       shortRole: 'Tạo môi trường axit nhẹ hỗ trợ ngâm chiết và làm sạch cặn khoáng trên bề mặt.',
       compounds: [
         {
@@ -109,7 +109,7 @@ window.PEELVERSE_DATA = {
       accent: '#0EA5E9',
       accentSoft: '#F0F9FF',
       image: 'assets/images/photo-0-1509525360346.jpg',
-      hotspot: { x: 78, y: 78 },
+      hotspot: { x: 78, y: 88 },
       shortRole: 'Dung môi an toàn giúp hòa tan, cân bằng nồng độ và phân tán đều các thành phần.',
       compounds: [
         {
@@ -127,7 +127,7 @@ window.PEELVERSE_DATA = {
       accent: '#92400E',
       accentSoft: '#FEF3C7',
       image: 'assets/images/que1-16970152467671254041502 (1).webp',
-      hotspot: { x: 26, y: 79 },
+      hotspot: { x: 26, y: 88 },
       shortRole: 'Tạo hương thơm ấm áp đặc trưng giúp cân bằng mùi giấm và tăng tiềm năng kháng vi sinh vật.',
       compounds: [
         {

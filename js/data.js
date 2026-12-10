@@ -65,7 +65,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Chất lỏng',
       isCore: true,
-      image: 'assets/images/ing-water.jpg',
+      image: 'assets/images/photo-0-1509525360346.jpg',
       shortRole: 'Môi trường pha loãng và hỗ trợ quá trình tiếp xúc, chiết xuất',
       description: 'Nước là dung môi phổ biến và an toàn nhất trong tự nhiên. Trong dự án PEELVERSE, nước giúp điều chỉnh nồng độ dung dịch và tạo môi trường tiếp xúc ổn định.',
       composition: [

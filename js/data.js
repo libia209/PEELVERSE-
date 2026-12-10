@@ -115,7 +115,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Thực vật',
       isCore: false,
-      image: 'assets/images/la-bac-ha.png',
+      image: 'assets/images/images.jpg',
       shortRole: 'Thảo mộc giàu tinh dầu menthol tự nhiên, giúp tạo hương thơm mát và hỗ trợ khử mùi bề mặt',
       description: 'Lá bạc hà là loại thảo mộc quen thuộc chứa hàm lượng tinh dầu thơm tự nhiên cao, mang lại cảm giác the mát, sảng khoái và hỗ trợ làm dịu không gian sau khi vệ sinh bề mặt.',
       composition: [

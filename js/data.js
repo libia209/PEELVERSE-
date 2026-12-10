@@ -39,7 +39,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Chất lỏng',
       isCore: true,
-      image: 'assets/images/ing-vinegar.jpg',
+      image: 'assets/images/phan-biet-giam-tao-voi-cac-loai-giam-khac-11.jpg',
       shortRole: 'Môi trường có tính axit, được nghiên cứu về khả năng tương tác với một số cặn khoáng',
       description: 'Giấm trắng là dung dịch chứa axit axetic loãng (thường khoảng 4–5%) được tạo ra từ quá trình lên men tự nhiên, rất quen thuộc trong đời sống hằng ngày.',
       composition: [

@@ -1,65 +1,404 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>PEELVERSE — From Peel to Purpose</title>
-  <meta name="description" content="PEELVERSE — nghiên cứu và trải nghiệm khoa học từ vỏ trái cây.">
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
-  <link rel="stylesheet" href="css/styles.css?v=43">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PEELVERSE — From Peel to Purpose | Botanical Bio-Cleaning &amp; Science</title>
+  <meta name="description" content="PEELVERSE — Dự án nghiên cứu và sáng tạo biến vỏ trái cây thành nước lau rửa sinh học, chăm sóc nhà cửa thân thiện môi trường và phòng lab tương tác." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PEELVERSE" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/images/ing-citrus.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="css/styles.css?v=40" />
 </head>
-<body>
+<body class="auth-locked">
+  <!-- Fine Botanical Paper Grain Overlay (GPU-friendly, pointer-events: none) -->
   <div class="pv-paper-grain" aria-hidden="true"></div>
-  <header id="topbar" class="luxury-header">
-    <div class="header-inner">
-      <button type="button" class="brand-lockup" data-route="home" aria-label="PEELVERSE — Trang chủ">
-        <svg class="brand-mark-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <path d="M12 3v18M3 12h18"></path>
+
+  <!-- Shared SVG Goo Filter for Liquid Tabs (text lives on separate layer above) -->
+  <svg class="pv-ltabs__defs" aria-hidden="true" width="0" height="0" focusable="false">
+    <defs>
+      <filter id="pv-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+  <!-- Auth Gate Overlay (Pixelkit Sign In .pksi + Supabase Auth Email OTP & Google OAuth) -->
+  <div id="authGate" class="auth-gate pksi" role="dialog" aria-modal="true" aria-labelledby="authGateHeading">
+    <div class="pksi__col auth-gate-card">
+      <div class="pksi__logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72M18.36 5.64 5.64 18.36"/>
         </svg>
-        <span class="brand-wordmark">PEELVERSE</span>
-      </button>
-      <nav class="primary-nav" aria-label="Điều hướng chính">
-        <button type="button" class="primary-nav-link active" data-route="home">Khám phá</button>
-        <button type="button" class="primary-nav-link" data-route="lab">Phòng Lab</button>
-        <button type="button" class="primary-nav-link" data-route="game">Mô phỏng</button>
-        <button type="button" class="primary-nav-link" data-route="about">Về PEELVERSE</button>
-      </nav>
+      </div>
+      <h2 id="authGateHeading" class="pksi__title brand-wordmark">PEELVERSE</h2>
+      <p class="pksi__lede">From Peel to Purpose — Botanical Bio-Cleaning &amp; Science Lab</p>
+
+      <!-- 2-Tab Switcher -->
+      <div id="authTabsWrap" class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab-btn active" data-auth-tab="login" role="tab">Đăng nhập</button>
+        <button type="button" class="auth-tab-btn" data-auth-tab="signup" role="tab">Đăng ký</button>
+      </div>
+
+      <!-- Shared Alert Box -->
+      <div id="authAlert" class="auth-alert hidden" role="alert"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="authLoginForm" class="pksi__form auth-form" novalidate>
+        <div class="auth-field">
+          <label for="loginEmail" class="pksi__sr">Email</label>
+          <input id="loginEmail" class="pksi__input" type="email" required autocomplete="email" placeholder="Email của bạn (VD: ban@example.com)" />
+        </div>
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="loginPassword" class="pksi__sr">Mật khẩu</label>
+            <button type="button" id="openForgotBtn" class="auth-link-btn">Quên mật khẩu?</button>
+          </div>
+          <div class="auth-input-wrap">
+            <input id="loginPassword" class="pksi__input" type="password" required minlength="6" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" style="padding-right:42px;" />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="loginPassword" aria-label="Hiện/ẩn mật khẩu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="pksi__submit auth-submit-btn">
+          <span class="pksi__submit-label">Đăng nhập vào PEELVERSE</span>
+        </button>
+      </form>
+
+      <!-- SIGNUP FORM (WITH 2-ROLE SELECTOR) -->
+      <form id="authSignupForm" class="pksi__form auth-form hidden" novalidate>
+        <div class="auth-field">
+          <label for="signupName" class="pksi__sr">Họ và tên</label>
+          <input id="signupName" class="pksi__input" type="text" required autocomplete="name" placeholder="Họ và tên (VD: Nguyễn Minh Anh)" />
+        </div>
+
+        <div class="auth-field">
+          <label for="signupEmail" class="pksi__sr">Email</label>
+          <input id="signupEmail" class="pksi__input" type="email" required autocomplete="email" placeholder="Email của bạn (VD: ban@example.com)" />
+        </div>
+        <div class="auth-field">
+          <label for="signupPassword" class="pksi__sr">Mật khẩu</label>
+          <div class="auth-input-wrap">
+            <input id="signupPassword" class="pksi__input" type="password" required minlength="6" autocomplete="new-password" placeholder="Tạo mật khẩu (tối thiểu 6 ký tự)" style="padding-right:42px;" />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="signupPassword" aria-label="Hiện/ẩn mật khẩu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="signupSubmitBtn" class="pksi__submit auth-submit-btn">
+          <span class="pksi__submit-label">Đăng ký &amp; Nhận mã 6 số</span>
+        </button>
+      </form>
+
+      <!-- GOOGLE OAUTH DIVIDER & PROVIDER BUTTON -->
+      <div id="authOauthSection" class="auth-oauth-section" style="width:100%;">
+        <div class="pksi__or">
+          <span class="pksi__rule" aria-hidden="true"></span>
+          <span>hoặc tiếp tục với</span>
+          <span class="pksi__rule" aria-hidden="true"></span>
+        </div>
+        <button type="button" id="googleAuthBtn" class="pksi__provider" style="width:100%;">
+          <span class="pksi__provider-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+          </span>
+          <span class="pksi__provider-name">Tiếp tục với Google</span>
+        </button>
+      </div>
+
+      <!-- 6-DIGIT EMAIL OTP VERIFY VIEW -->
+      <div id="authOtpView" class="pksi__form auth-form hidden">
+        <div class="auth-otp-head">
+          <h3>Xác thực Email bằng mã 6 số</h3>
+          <p>Nhập mã OTP gồm 6 chữ số đã gửi tới <strong id="otpEmailDisplay"></strong></p>
+        </div>
+        <form id="authOtpForm" class="pksi__form auth-form" novalidate>
+          <div class="otp-inputs-grid" aria-label="Nhập 6 chữ số xác nhận">
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Số thứ 1" />
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" aria-label="Số thứ 2" />
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" aria-label="Số thứ 3" />
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" aria-label="Số thứ 4" />
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" aria-label="Số thứ 5" />
+            <input type="text" class="otp-input" inputmode="numeric" maxlength="1" aria-label="Số thứ 6" />
+          </div>
+          <button type="submit" id="verifyOtpBtn" class="pksi__submit auth-submit-btn">
+            <span class="pksi__submit-label">Xác nhận mã &amp; Kích hoạt</span>
+          </button>
+        </form>
+        <div class="auth-otp-footer">
+          <button type="button" id="authResendOtpBtn" class="auth-link-btn" disabled>Gửi lại mã (60s)</button>
+          <button type="button" id="backToSignupFromOtp" class="auth-link-btn muted">← Đổi email khác</button>
+        </div>
+      </div>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="authForgotForm" class="pksi__form auth-form hidden" novalidate>
+        <div class="auth-otp-head">
+          <h3>Đặt lại mật khẩu</h3>
+          <p>Nhập email đã đăng ký, PEELVERSE sẽ gửi liên kết tạo mật khẩu mới cho bạn.</p>
+        </div>
+        <div class="auth-field">
+          <label for="forgotEmail" class="pksi__sr">Email tài khoản</label>
+          <input id="forgotEmail" class="pksi__input" type="email" required autocomplete="email" placeholder="Email đã đăng ký (VD: ban@example.com)" />
+        </div>
+        <button type="submit" id="forgotSubmitBtn" class="pksi__submit auth-submit-btn">
+          <span class="pksi__submit-label">Gửi liên kết đặt lại mật khẩu</span>
+        </button>
+        <div style="text-align:center;">
+          <button type="button" id="backToLoginFromForgot" class="auth-link-btn muted">← Quay lại Đăng nhập</button>
+        </div>
+      </form>
+
+      <p class="pksi__terms">
+        Bằng việc tiếp tục, bạn đồng ý khám phá không gian khoa học &amp; sản phẩm sinh học thân thiện môi trường cùng <a href="mailto:peelverse.official@gmail.com">PEELVERSE</a>.
+      </p>
     </div>
-  </header>
+  </div>
 
-  <main id="appView" class="app-view" tabindex="-1"></main>
+  <!-- Slim Top Route Progress Bar -->
+  <div id="routeProgressBar" class="route-progress-bar" aria-hidden="true"></div>
+  <!-- Subtle Celebration Layer -->
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
 
+  <!-- LUXURY EDITORIAL SHELL (NO CLUTTERED SIDEBAR) -->
+  <div class="editorial-shell">
+    <!-- Minimal Sticky Top Navigation Bar (68px desktop / 56px mobile) -->
+    <header id="topbar" class="luxury-header">
+      <div class="header-inner">
+        <!-- Brand Wordmark -->
+        <a href="#home" class="brand-lockup" data-route="home" aria-label="PEELVERSE — Trang chủ">
+          <svg class="brand-mark-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72"/>
+          </svg>
+          <span class="brand-wordmark">PEELVERSE</span>
+        </a>
+
+        <!-- Center 5 Refined Navigation Tabs (Desktop) -->
+        <nav class="primary-nav" aria-label="Điều hướng chính">
+          <button type="button" class="primary-nav-link active" data-route="home">Khám phá</button>
+          <button type="button" class="primary-nav-link" data-route="lab">Phòng Lab</button>
+          <button type="button" class="primary-nav-link" data-route="game">Mô phỏng</button>
+        </nav>
+
+        <!-- Right 3 Minimal Touchpoints: Search, Cart, Account -->
+        <div class="header-actions">
+          <button type="button" id="searchTriggerBtn" class="header-search-trigger" aria-label="Tìm kiếm trong PEELVERSE" title="Tìm kiếm (⌘K)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.5"/>
+              <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+            </svg>
+            <kbd id="searchShortcutKbd" class="search-kbd-inline">⌘K</kbd>
+          </button>
+
+          <!-- Authenticated User Account Menu -->
+          <div id="userAccountWrap" class="user-account-wrap hidden">
+            <button id="userAccountBtn" class="user-account-btn" type="button" aria-label="Tài khoản người dùng">
+              <span class="user-avatar-frame">
+                <img id="userAvatarImg" class="user-avatar-img hidden" alt="" referrerpolicy="no-referrer" />
+                <span id="userAvatarInitial" class="user-avatar-initial">P</span>
+              </span>
+              <span id="userDisplayName" class="user-display-name">Thành viên</span>
+            </button>
+
+            <div id="userAccountMenu" class="user-account-menu hidden" role="menu">
+              <div class="user-menu-head">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <strong id="userMenuName">Thành viên</strong>
+                  <span id="userRoleBadge" class="user-role-badge role-user">Người dùng</span>
+                </div>
+                <span id="userMenuEmail"></span>
+              </div>
+
+              <button type="button" id="menuContactBtn" class="user-menu-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.7A8.5 8.5 0 1 1 21 12Z"/></svg>
+                <span>Liên hệ</span>
+              </button>
+
+              <div class="user-menu-divider"></div>
+              <button type="button" id="userSignOutBtn" class="user-menu-item danger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Command Palette / Smart Live Search Card (.psearch) -->
+      <div id="searchBarPanel" class="search-bar-panel hidden">
+        <div class="psearch psearch--open" id="psearchRoot">
+          <div class="psearch__card psearch__card--open" id="searchBox">
+            <div class="psearch__bar">
+              <span class="psearch__glass" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7.5"/>
+                  <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+                </svg>
+              </span>
+              <input type="search" id="globalSearch" class="psearch__input" placeholder="Tìm nguyên liệu, khoa học, nước lau rửa..." autocomplete="off" aria-label="Tìm kiếm trong PEELVERSE" />
+              <kbd class="psearch__kbd">Esc</kbd>
+              <button type="button" id="closeSearchPanelBtn" class="psearch__close" aria-label="Đóng tìm kiếm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div id="searchDropdown" class="psearch__body hidden" role="listbox" aria-label="Kết quả tìm kiếm"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Route View Container -->
+    <main id="appView" class="app-view" tabindex="-1"></main>
+
+    <!-- Minimal Luxury Editorial Footer -->
+    <footer class="site-footer" aria-label="Thông tin liên hệ PEELVERSE">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-eyebrow">BOTANICAL RESEARCH &amp; BIO-CLEANING</span>
+          <strong class="brand-wordmark" style="font-size:1.15rem;">PEELVERSE</strong>
+          <span class="footer-tagline">From Peel to Purpose — Nghiên cứu vỏ trái cây &amp; giải pháp làm sạch sinh học.</span>
+        </div>
+        <div class="footer-contacts">
+          <div class="contact-chip-group">
+            <a href="https://zalo.me/0355415501" target="_blank" rel="noopener noreferrer" class="contact-link-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.7A8.5 8.5 0 1 1 21 12Z"/></svg>
+              <span>Zalo: <strong>0355415501</strong></span>
+            </a>
+            <button type="button" class="copy-btn" data-copy="0355415501" data-copy-label="số Zalo" aria-label="Sao chép số Zalo 0355415501" title="Sao chép số Zalo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="contact-chip-group">
+            <a href="mailto:peelverse.official@gmail.com" class="contact-link-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span><strong>peelverse.official@gmail.com</strong></span>
+            </a>
+            <button type="button" class="copy-btn" data-copy="peelverse.official@gmail.com" data-copy-label="Email" aria-label="Sao chép Email peelverse.official@gmail.com" title="Sao chép Email">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mobile 5-Tab Bottom Navigation Bar -->
   <nav id="bottomNav" class="bottom-nav" aria-label="Điều hướng nhanh di động">
-    <button type="button" class="bottom-nav-item active" data-route="home"><span>Khám phá</span></button>
-    <button type="button" class="bottom-nav-item" data-route="lab"><span>Phòng Lab</span></button>
-    <button type="button" class="bottom-nav-item" data-route="game"><span>Mô phỏng</span></button>
-    <button type="button" class="bottom-nav-item" data-route="about"><span>Về PEELVERSE</span></button>
+    <button type="button" class="bottom-nav-item active" data-route="home">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>
+      <span>Khám phá</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-route="lab">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.5L4.7 19.5a1.5 1.5 0 0 0 1.3 2.25h12a1.5 1.5 0 0 0 1.3-2.25L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 15.5h10"/></svg>
+      <span>Phòng Lab</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-route="game">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/></svg>
+      <span>Mô phỏng</span>
+    </button>
   </nav>
 
-  <footer class="site-footer" aria-label="Thông tin liên hệ PEELVERSE">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="footer-eyebrow">BOTANICAL RESEARCH &amp; BIO-CLEANING</span>
-        <strong class="brand-wordmark" style="font-size:1.15rem;">PEELVERSE</strong>
-        <span class="footer-tagline">From Peel to Purpose — Nghiên cứu vỏ trái cây &amp; giải pháp thân thiện môi trường.</span>
+  <!-- Contact Quick Modal -->
+  <div id="contactOverlay" class="contact-modal-overlay" aria-hidden="true">
+    <div id="contactModal" class="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+      <div class="contact-modal-header">
+        <div>
+          <span class="eyebrow-tag">HỖ TRỢ &amp; KẾT NỐI</span>
+          <h3 id="contactModalTitle" class="serif-heading" style="font-size:1.65rem;">Liên hệ PEELVERSE</h3>
+        </div>
+        <button id="closeContactBtn" class="icon-btn" aria-label="Đóng hộp thoại liên hệ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="footer-contacts">
-        <a href="mailto:peelverse.official@gmail.com" class="contact-link-pill"><strong>peelverse.official@gmail.com</strong></a>
+      <p class="contact-modal-desc">
+        Bạn cần trao đổi thêm về dự án PEELVERSE, tư vấn chọn sản phẩm làm sạch sinh học hoặc hỗ trợ đơn hàng? Liên hệ trực tiếp với chúng tôi qua Zalo hoặc Email bên dưới:
+      </p>
+
+      <div class="contact-modal-cards">
+        <div class="contact-modal-card">
+          <div class="contact-modal-card-top">
+            <span class="contact-modal-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.7A8.5 8.5 0 1 1 21 12Z"/></svg>
+            </span>
+            <div>
+              <div class="contact-modal-label">Zalo hỗ trợ nhanh</div>
+              <div class="contact-modal-value">0355415501</div>
+            </div>
+          </div>
+          <div class="contact-modal-actions">
+            <a href="https://zalo.me/0355415501" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Nhắn Zalo →</a>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn-text" data-copy="0355415501" data-copy-label="số Zalo" data-copy-mode="text">Sao chép</button>
+          </div>
+        </div>
+
+        <div class="contact-modal-card">
+          <div class="contact-modal-card-top">
+            <span class="contact-modal-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </span>
+            <div style="min-width:0;">
+              <div class="contact-modal-label">Email dự án</div>
+              <div class="contact-modal-value" style="word-break:break-all;">peelverse.official@gmail.com</div>
+            </div>
+          </div>
+          <div class="contact-modal-actions">
+            <a href="mailto:peelverse.official@gmail.com" class="btn btn-accent btn-sm">Gửi Email →</a>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn-text" data-copy="peelverse.official@gmail.com" data-copy-label="Email" data-copy-mode="text">Sao chép</button>
+          </div>
+        </div>
       </div>
     </div>
-  </footer>
+  </div>
 
-  <script src="js/icons.js?v=43"></script>
+  <!-- Product Quick-View Modal (Lookbook 2-Column Editorial Detail) -->
+  <div id="productQuickViewOverlay" class="contact-modal-overlay" aria-hidden="true">
+    <div id="productQuickViewModal" class="quickview-modal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button type="button" id="closeQuickViewBtn" class="quickview-close-btn" aria-label="Đóng xem nhanh">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div id="productQuickViewBody" class="quickview-grid"></div>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTopBtn" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-config.js?v=40"></script>
+  <script src="js/icons.js?v=40"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/data.js?v=43"></script>
-  <script src="js/games.js?v=43"></script>
-  <script src="js/motion.js?v=43"></script>
-  <script src="js/app.js?v=43"></script>
+  <script src="js/data.js?v=40"></script>
+  <script src="js/games.js?v=40"></script>
+  <script src="js/motion.js?v=40"></script>
+  <script src="js/creator.js?v=40"></script>
+  <script src="js/app.js?v=40"></script>
+  <script src="js/auth.js?v=40"></script>
 </body>
 </html>

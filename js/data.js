@@ -90,7 +90,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Gia vị',
       isCore: true,
-      image: 'assets/images/ing-cinnamon.jpg',
+      image: 'assets/images/tinh-dau-bac-ha-10ml.webp',
       shortRole: 'Nguyên liệu tạo hương có nguồn gốc thực vật',
       description: 'Vỏ quế khô là nguyên liệu thảo mộc quen thuộc của Việt Nam, mang mùi hương ấm áp dễ chịu, giúp cân bằng mùi chua đặc trưng của giấm trắng.',
       composition: [

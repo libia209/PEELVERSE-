@@ -149,36 +149,36 @@ window.PEELVERSE_DATA = {
     },
     {
       step: 2,
-      title: 'Xào vỏ cam',
+      title: 'XÀO VỎ CAM',
       emoji: '',
       image: 'assets/images/step-2-wash.jpg',
-      summary: 'Loại bỏ bụi bẩn và các phần không phù hợp, chuẩn bị nguyên liệu.',
-      details: 'Rửa nhẹ nhàng vỏ trái cây dưới dòng nước sạch để cuốn trôi bụi bám, đất cát và lớp sáp mỏng ngoài vỏ. Sau đó để ráo nước tự nhiên nhằm tránh làm loãng môi trường chiết xuất không kiểm soát.',
-      tip: 'Không ngâm vỏ quá lâu trong nước nóng vì có thể làm thất thoát sớm tinh dầu dễ bay hơi.'
+      summary: 'Đong 300 ml giấm trắng và 300 ml nước sạch.',
+      details: 'Cho hai thành phần vào nồi sạch, đun ấm. Không đun sôi.',
+      tip: 'Làm ấm nhẹ, có thể kiểm soát nhiệt độ khoảng 50–60°C.'
     },
     {
       step: 3,
-      title: 'Sơ chế',
+      title: ' LÀM ẤM HỖN HỢP GIẤM VÀ NƯỚC',
       emoji: '',
-      image: 'assets/images/1794925945916_7459579527107230676_g6720289497890080530_d5449c1a6f2af5973fface3601ea96a7',
-      summary: 'Chuẩn bị nguyên liệu với kích thước tương đối đồng đều để thuận tiện nghiên cứu.',
-      details: 'Cắt vỏ trái cây thành các miếng nhỏ kích thước khoảng 1.5 – 2 cm. Việc tăng diện tích bề mặt tiếp xúc giúp dung môi dễ dàng thấm vào các túi tinh dầu và đẩy nhanh quá trình khuếch tán hợp chất.',
-      tip: 'Kích thước đồng đều giúp quá trình chiết xuất diễn ra đều hơn và dễ lọc hơn ở bước sau.'
+      image: 'assets/images/Thí nghiệm đổ nước trong bếp (1).png',
+      summary: 'Đong 300 ml giấm trắng và 300 ml nước sạch..',
+      details: 'Cho hai thành phần vào nồi sạch, đun ấm. Không đun sôi.',
+      tip: 'Làm ấm nhẹ, có thể kiểm soát nhiệt độ khoảng 50–60°C.'
     },
     {
       step: 4,
-      title: 'Nghiên cứu chiết xuất',
+      title: 'NGÂM VỎ CAM VÀ QUẾ',
       emoji: '',
-      image: 'assets/images/step-4-extract.jpg',
-      summary: 'Quan sát sự chuyển dịch của một số hợp chất từ nguyên liệu thực vật sang môi trường dung dịch.',
-      details: 'Cho vỏ trái cây đã sơ chế cùng thanh quế vào bình thủy tinh sạch, thêm giấm trắng ngập nguyên liệu và đậy kín nắp. Đặt nơi thoáng mát, tránh ánh nắng trực tiếp và quan sát sự thay đổi màu sắc, mùi hương theo từng ngày.',
-      tip: 'Lắc nhẹ bình định kỳ giúp tăng khả năng tiếp xúc giữa bề mặt vỏ và dung môi.'
+      image: 'assets/images/Screenshot 2026-12-10 212803.png',
+      summary: 'Cho vỏ cam đã sơ chế vào hỗn hợp giấm và nước ấm.',
+      details: 'Đậy nắp nồi và để hỗn hợp nguội tự nhiên.',
+      tip: 'Thời gian ngâm dự kiến: 2 giờ.'
     },
     {
       step: 5,
-      title: 'Lọc',
+      title: 'LỌC DUNG DỊCH VÀ BỔ SUNG TINH DẦU',
       emoji: '',
-      image: 'assets/images/step-5-filter.jpg',
+      image: 'assets/images/Dụng cụ lọc và nước cam vàng (1).png',
       summary: 'Tách phần nguyên liệu rắn khỏi dung dịch thu được.',
       details: 'Sử dụng rây lọc mịn hoặc vải lọc sạch để tách hoàn toàn bã vỏ trái cây, cặn quế và các hạt lơ lửng khỏi phần dịch chiết lỏng. Bã vỏ sau khi lọc có thể tiếp tục mang đi ủ phân hữu cơ.',
       tip: 'Lọc 2 lần (lọc thô rồi lọc tinh) giúp dung dịch trong hơn và không làm nghẹt vòi phun.'

@@ -763,21 +763,21 @@
     });
   }
 
-  // ===== 05. TRÒ CHƠI (2 GAMES: NHẬP VAI PHA CHẾ 5 BƯỚC + PHÂN LOẠI RÁC 3 CẤP ĐỘ) =====
+  // ===== 05. TRÒ CHƠI (V2: BOTANICAL BIO-LAB 5 BƯỚC & TRẠM PHÂN LOẠI BĂNG CHUYỀN) =====
   function renderGameHub(view) {
     view.innerHTML = `
-      <section class="pvg-hub-top">
+      <section class="pvl-hub-bar">
         <div>
-          <span class="eyebrow-tag">KHU VỰC TRÒ CHƠI TƯƠNG TÁC</span>
-          <h1 class="page-title" style="margin-top:4px;">Trò chơi PEELVERSE</h1>
+          <span class="eyebrow-tag">BOTANICAL BIO-LAB • INTERACTIVE</span>
+          <h1 class="page-title" style="margin-top:4px;">Phòng thí nghiệm &amp; Trò chơi PEELVERSE</h1>
         </div>
 
-        <div class="pvg-mode-switcher" role="tablist" aria-label="Chọn chế độ trò chơi PEELVERSE">
-          <button type="button" class="pv-btn-3d pv-btn-3d--green pvg-mode-btn ${activeGameMode === 'roleplay' ? 'is-current' : ''}" data-game-mode="roleplay" role="tab" aria-selected="${activeGameMode === 'roleplay'}">
-            🧪 Nhập vai Pha chế (5 bước)
+        <div class="pvl-mode-pills" role="tablist" aria-label="Chọn chế độ trò chơi PEELVERSE">
+          <button type="button" class="pvl-mode-pill ${activeGameMode === 'roleplay' ? 'is-active' : ''}" data-game-mode="roleplay" role="tab" aria-selected="${activeGameMode === 'roleplay'}">
+            Chiết xuất Sinh học (5 bước)
           </button>
-          <button type="button" class="pv-btn-3d pv-btn-3d--orange pvg-mode-btn ${activeGameMode === 'waste' ? 'is-current' : ''}" data-game-mode="waste" role="tab" aria-selected="${activeGameMode === 'waste'}">
-            ♻️ Phân loại rác (3 cấp độ)
+          <button type="button" class="pvl-mode-pill ${activeGameMode === 'waste' ? 'is-active' : ''}" data-game-mode="waste" role="tab" aria-selected="${activeGameMode === 'waste'}">
+            Trạm Phân loại (3 cấp độ)
           </button>
         </div>
       </section>

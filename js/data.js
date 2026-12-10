@@ -142,7 +142,7 @@ window.PEELVERSE_DATA = {
       step: 1,
       title: 'Thu gom nguyên liệu',
       emoji: '',
-      image: 'assets/images/step-1-collect.jpg',
+      image: 'assets/images/Quy trình chế biến vỏ quýt tươi sạch.png',
       summary: 'Thu gom vỏ trái cây, phân loại và ghi nhận tình trạng nguyên liệu.',
       details: 'Sau mỗi bữa ăn tại khu nội trú, vỏ cam được thu gom riêng khỏi rác thải sinh hoạt thông thường. Nhóm tiến hành phân loại để loại bỏ những phần bị dập sâu, nấm mốc hoặc lẫn tạp chất.',
       tip: 'Ghi chép khối lượng và độ tươi của vỏ giúp theo dõi sự đồng nhất giữa các mẻ thử nghiệm.'

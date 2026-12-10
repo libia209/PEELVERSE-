@@ -6,439 +6,394 @@ window.PEELVERSE_DATA = {
     mailto: 'mailto:peelverse.official@gmail.com'
   },
 
-  ingredients: [
+  media: {
+    heroBottle: 'assets/images/hero-bottle.jpg',
+    aboutDiningHall: 'assets/images/about-dining-hall.jpg',
+    scienceHubVisual: 'assets/images/science-hub-visual.jpg'
+  },
+
+  // 6 thành phần khoa học tương tác trong Phòng Lab (Bản bổ sung dự án)
+  scienceIngredients: [
     {
-      id: 'citrus-peel',
+      id: 'vo-cam',
       name: 'Vỏ cam',
-      emoji: '',
-      category: 'Trái cây',
-      isCore: true,
+      emoji: '🍊',
+      category: 'Vỏ trái cây họ cam quýt',
+      accent: '#EA580C',
+      accentSoft: '#FFF3E8',
       image: 'assets/images/Uong-Nuoc-Vo-Cam-Gia.jpg',
-      shortRole: 'Nguồn nguyên liệu thực vật chứa các hợp chất tạo mùi và tinh dầu',
-      description: 'Vỏ cam sau bữa ăn chứa nhiều túi tinh dầu tự nhiên ở lớp vỏ ngoài (flavedo). Khi nghiên cứu và chiết xuất đúng cách, chúng có thể được tận dụng cho dung dịch làm sạch bề mặt hằng ngày.',
-      composition: [
-        'D-Limonene (chiếm tới 70–95% thành phần tinh dầu vỏ cam)',
-        'Các terpene tự nhiên như myrcene, alpha-pinene, linalool',
-        'Flavonoid và chất xơ thực vật'
-      ],
-      properties: [
-        'Tinh dầu có mùi hương tươi mát đặc trưng, dễ bay hơi',
-        'Hợp chất limonene có khả năng hòa tan tốt các vết dầu mỡ nhẹ',
-        'Thân thiện sinh học, dễ phân hủy trong tự nhiên'
-      ],
-      researchRole: 'Đóng vai trò là nguồn cung cấp tinh dầu và hương thơm tự nhiên chủ đạo trong quá trình chiết xuất dung dịch làm sạch PEELVERSE.',
-      notes: [
-        'Nên chọn vỏ tươi, không bị nấm mốc hay dập nát sâu.',
-        'Rửa sạch bề mặt vỏ trước khi sơ chế để loại bỏ bụi bẩn và sáp bảo quản.',
-        'Cắt nhỏ kích thước đồng đều giúp tăng diện tích tiếp xúc khi chiết xuất.'
+      hotspot: { x: 25, y: 18 },
+      shortRole: 'Tạo mùi thơm cam tươi mát, hỗ trợ hòa tan vết bẩn dầu mỡ và chống oxy hóa.',
+      compounds: [
+        {
+          name: 'Limonene',
+          formula: 'C₁₀H₁₆',
+          effect: 'Tạo mùi thơm cam, hỗ trợ hòa tan vết bẩn dầu mỡ.'
+        },
+        {
+          name: 'Flavonoid',
+          formula: 'Polyphenol thực vật',
+          effect: 'Có khả năng chống oxy hóa.'
+        }
       ]
     },
     {
-      id: 'white-vinegar',
+      id: 'vo-chanh',
+      name: 'Vỏ chanh',
+      emoji: '🍋',
+      category: 'Vỏ trái cây họ cam quýt',
+      accent: '#CA8A04',
+      accentSoft: '#FEFCE8',
+      image: 'assets/images/ing-citrus.jpg',
+      hotspot: { x: 77, y: 18 },
+      shortRole: 'Bổ sung axit tự nhiên giúp loại bỏ cặn khoáng, vết bẩn và tăng hương thơm thanh mát.',
+      compounds: [
+        {
+          name: 'Axit citric',
+          formula: 'C₆H₈O₇',
+          effect: 'Hỗ trợ loại bỏ cặn khoáng và vết bẩn.'
+        },
+        {
+          name: 'Limonene',
+          formula: 'C₁₀H₁₆',
+          effect: 'Tạo hương thơm, hỗ trợ làm sạch dầu mỡ.'
+        }
+      ]
+    },
+    {
+      id: 'vo-quyt',
+      name: 'Vỏ quýt',
+      emoji: '🍊',
+      category: 'Vỏ trái cây họ cam quýt',
+      accent: '#D97706',
+      accentSoft: '#FFF7ED',
+      image: 'assets/images/Quy trình chế biến vỏ quýt tươi sạch.png',
+      hotspot: { x: 15, y: 46 },
+      shortRole: 'Giàu tinh dầu thơm tự nhiên giúp hòa tan dầu mỡ nhẹ và bổ sung hợp chất chống oxy hóa.',
+      compounds: [
+        {
+          name: 'Limonene',
+          formula: 'C₁₀H₁₆',
+          effect: 'Tạo mùi thơm, hỗ trợ hòa tan dầu mỡ.'
+        },
+        {
+          name: 'Hesperidin',
+          formula: 'Nhóm Flavonoid',
+          effect: 'Có khả năng chống oxy hóa.'
+        }
+      ]
+    },
+    {
+      id: 'giam-trang',
       name: 'Giấm trắng',
-      emoji: '',
-      category: 'Chất lỏng',
-      isCore: true,
+      emoji: '🧪',
+      category: 'Dung môi axit nhẹ',
+      accent: '#0284C7',
+      accentSoft: '#EFF8FF',
       image: 'assets/images/phan-biet-giam-tao-voi-cac-loai-giam-khac-11.jpg',
-      shortRole: 'Môi trường có tính axit, được nghiên cứu về khả năng tương tác với một số cặn khoáng',
-      description: 'Giấm trắng là dung dịch chứa axit axetic loãng (thường khoảng 4–5%) được tạo ra từ quá trình lên men tự nhiên, rất quen thuộc trong đời sống hằng ngày.',
-      composition: [
-        'Axit axetic (CH₃COOH) nồng độ ~4–5%',
-        'Nước tinh khiết (~95%)',
-        'Độ pH tự nhiên dao động khoảng 2.4 – 3.0'
-      ],
-      properties: [
-        'Có tính axit nhẹ, giúp phản ứng và làm mềm một số cặn khoáng (như cặn vôi CaCO₃)',
-        'Hỗ trợ ức chế sự phát triển của một số vi sinh vật thông thường trong quá trình ngâm chiết',
-        'Giúp trung hòa một số mùi hôi có tính kiềm'
-      ],
-      researchRole: 'Tạo môi trường axit nhẹ để hỗ trợ quá trình chiết xuất hợp chất từ vỏ trái cây và nâng cao khả năng xử lý vết bẩn bề mặt.',
-      notes: [
-        'Không sử dụng dung dịch có tính axit trên bề mặt đá tự nhiên (đá cẩm thạch, đá vôi) vì có thể ăn mòn.',
-        'Không pha trộn giấm với chất tẩy chứa clo (thuốc tẩy Javel).',
-        'Đậy kín nắp bình trong quá trình nghiên cứu để hạn chế bay hơi.'
+      hotspot: { x: 87, y: 44 },
+      shortRole: 'Tạo môi trường axit nhẹ hỗ trợ ngâm chiết và làm sạch cặn khoáng trên bề mặt.',
+      compounds: [
+        {
+          name: 'Axit axetic',
+          formula: 'CH₃COOH',
+          effect: 'Tạo môi trường axit, hỗ trợ loại bỏ cặn khoáng.'
+        }
       ]
     },
     {
-      id: 'water',
+      id: 'nuoc',
       name: 'Nước',
-      emoji: '',
-      category: 'Chất lỏng',
-      isCore: true,
+      emoji: '💧',
+      category: 'Dung môi nền',
+      accent: '#0EA5E9',
+      accentSoft: '#F0F9FF',
       image: 'assets/images/photo-0-1509525360346.jpg',
-      shortRole: 'Môi trường pha loãng và hỗ trợ quá trình tiếp xúc, chiết xuất',
-      description: 'Nước là dung môi phổ biến và an toàn nhất trong tự nhiên. Trong dự án PEELVERSE, nước giúp điều chỉnh nồng độ dung dịch và tạo môi trường tiếp xúc ổn định.',
-      composition: [
-        'Phân tử H₂O có tính phân cực cao',
-        'Độ pH trung tính (~7.0)',
-        'Không màu, không mùi, an toàn khi tiếp xúc bề mặt'
-      ],
-      properties: [
-        'Hòa tan tốt nhiều hợp chất phân cực và muối khoáng',
-        'Điều chỉnh độ pH và nồng độ axit của giấm về mức dịu nhẹ, phù hợp lau bàn',
-        'Giảm độ nhớt, giúp dung dịch dễ dàng phun sương và trải đều'
-      ],
-      researchRole: 'Làm môi trường pha loãng mẫu thử sau chiết xuất và hỗ trợ quá trình rửa sạch nguyên liệu đầu vào.',
-      notes: [
-        'Nên dùng nước sạch hoặc nước lọc để hạn chế tạp chất và cặn khoáng làm đục dung dịch.',
-        'Kiểm soát tỉ lệ pha loãng hợp lý để cân bằng giữa mùi hương và hiệu quả làm sạch.'
+      hotspot: { x: 78, y: 78 },
+      shortRole: 'Dung môi an toàn giúp hòa tan, cân bằng nồng độ và phân tán đều các thành phần.',
+      compounds: [
+        {
+          name: 'H₂O',
+          formula: 'Nước tinh khiết',
+          effect: 'Làm dung môi, giúp hòa tan và phân tán các thành phần.'
+        }
       ]
     },
     {
-      id: 'cinnamon',
+      id: 'que',
       name: 'Quế',
-      emoji: '',
-      category: 'Gia vị',
-      isCore: true,
+      emoji: '🌿',
+      category: 'Thảo mộc tạo hương',
+      accent: '#92400E',
+      accentSoft: '#FEF3C7',
       image: 'assets/images/que1-16970152467671254041502 (1).webp',
-      shortRole: 'Nguyên liệu tạo hương có nguồn gốc thực vật',
-      description: 'Vỏ quế khô là nguyên liệu thảo mộc quen thuộc của Việt Nam, mang mùi hương ấm áp dễ chịu, giúp cân bằng mùi chua đặc trưng của giấm trắng.',
-      composition: [
-        'Cinnamaldehyde (hợp chất chính tạo hương thơm ấm đặc trưng)',
-        'Eugenol và các hợp chất polyphenol tự nhiên',
-        'Chất tạo màu tự nhiên giúp dung dịch có sắc hổ phách nhẹ'
-      ],
-      properties: [
-        'Tỏa hương thơm dịu ấm, bền mùi hơn so với hương vỏ cam đơn thuần',
-        'Hỗ trợ khử mùi thức ăn bám trên bàn ăn sau bữa ăn',
-        'Bổ sung sắc màu tự nhiên bắt mắt cho mẫu thử'
-      ],
-      researchRole: 'Nguyên liệu bổ trợ hương thơm thực vật, cải thiện trải nghiệm cảm quan của dung dịch lau bàn PEELVERSE.',
-      notes: [
-        'Chỉ sử dụng lượng vừa phải (1–2 thanh nhỏ) để không lấn át hương vỏ cam.',
-        'Cần lọc kỹ cặn vỏ quế sau khi chiết xuất để tránh làm tắc đầu xịt.'
-      ]
-    },
-    {
-      id: 'mint-leaf',
-      name: 'Lá bạc hà',
-      emoji: '',
-      category: 'Thực vật',
-      isCore: false,
-      image: 'assets/images/images.jpg',
-      shortRole: 'Thảo mộc giàu tinh dầu menthol tự nhiên, giúp tạo hương thơm mát và hỗ trợ khử mùi bề mặt',
-      description: 'Lá bạc hà là loại thảo mộc quen thuộc chứa hàm lượng tinh dầu thơm tự nhiên cao, mang lại cảm giác the mát, sảng khoái và hỗ trợ làm dịu không gian sau khi vệ sinh bề mặt.',
-      composition: [
-        'Tinh dầu tự nhiên giàu Menthol và Menthone',
-        'Các hợp chất thơm thực vật dễ bay hơi',
-        'Hợp chất polyphenol và sắc tố diệp lục thực vật'
-      ],
-      properties: [
-        'Tạo tầng hương the mát dễ chịu, giúp cân bằng mùi chua của giấm trắng',
-        'Kết hợp hài hòa với tinh dầu D-Limonene từ vỏ cam để hỗ trợ khử mùi trên bề mặt',
-        'Nguồn gốc thực vật lành tính, dễ phân hủy sinh học'
-      ],
-      researchRole: 'Tạo tầng hương the mát dễ chịu, giúp cân bằng mùi chua của giấm trắng và kết hợp hài hòa với tinh dầu D-Limonene từ vỏ cam để hỗ trợ khử mùi trên bề mặt.',
-      notes: [
-        'Chọn lá tươi sạch, rửa kỹ và để ráo trước khi ngâm.',
-        'Sử dụng tỷ lệ vừa phải để không lấn át hương vỏ quả.',
-        'Đậy kín và bảo quản tránh ánh nắng trực tiếp để hạn chế bay hơi tinh dầu.'
+      hotspot: { x: 26, y: 79 },
+      shortRole: 'Tạo hương thơm ấm áp đặc trưng giúp cân bằng mùi giấm và tăng tiềm năng kháng vi sinh vật.',
+      compounds: [
+        {
+          name: 'Cinnamaldehyde',
+          formula: 'C₉H₈O',
+          effect: 'Tạo mùi thơm đặc trưng của quế.'
+        },
+        {
+          name: 'Eugenol',
+          formula: 'C₁₀H₁₂O₂',
+          effect: 'Tạo hương thơm, có tiềm năng kháng vi sinh vật.'
+        }
       ]
     }
   ],
 
+  // Quy trình sản xuất PEELVERSE chi tiết (theo Bản bổ sung dự án)
   processSteps: [
     {
       step: 1,
       title: 'SƠ CHẾ VỎ CAM',
-      emoji: '',
-      image: 'assets/images/Quy trình chế biến vỏ quýt tươi sạch.png',
-      summary: 'Thu gom vỏ trái cây, phân loại và ghi nhận tình trạng nguyên liệu.',
-      details: 'Sau mỗi bữa ăn tại khu nội trú, vỏ cam được thu gom riêng khỏi rác thải sinh hoạt thông thường. Nhóm tiến hành phân loại để loại bỏ những phần bị dập sâu, nấm mốc hoặc lẫn tạp chất.',
-      tip: 'Ghi chép khối lượng và độ tươi của vỏ giúp theo dõi sự đồng nhất giữa các mẻ thử nghiệm.'
+      image: 'assets/images/process-step-1.jpg',
+      bullets: [
+        'Rửa sạch vỏ cam để loại bỏ bụi bẩn và tạp chất.',
+        'Cắt vỏ thành những miếng nhỏ hoặc băm nhuyễn.',
+        'Chuẩn bị một lượng vỏ cam đồng nhất cho mỗi mẻ thử nghiệm.'
+      ],
+      purpose: 'Tăng diện tích tiếp xúc giữa vỏ cam và dung dịch ngâm, hỗ trợ quá trình giải phóng các hợp chất từ nguyên liệu.'
     },
     {
       step: 2,
       title: 'XÀO VỎ CAM',
-      emoji: '',
-      image: 'assets/images/step-2-wash.jpg',
-      summary: 'Đong 300 ml giấm trắng và 300 ml nước sạch.',
-      details: 'Cho hai thành phần vào nồi sạch, đun ấm. Không đun sôi.',
-      tip: 'Làm ấm nhẹ, có thể kiểm soát nhiệt độ khoảng 50–60°C.'
+      image: 'assets/images/process-step-2.jpg',
+      bullets: [
+        'Cho vỏ cam vào nồi xào khô.',
+        'Kiểm soát nhiệt độ vừa phải.'
+      ],
+      purpose: 'Loại bỏ một số vi sinh vật của vỏ cam để giúp sản phẩm sạch hơn.'
     },
     {
       step: 3,
-      title: ' LÀM ẤM HỖN HỢP GIẤM VÀ NƯỚC',
-      emoji: '',
-      image: 'assets/images/Thí nghiệm đổ nước trong bếp (1).png',
-      summary: 'Đong 300 ml giấm trắng và 300 ml nước sạch..',
-      details: 'Cho hai thành phần vào nồi sạch, đun ấm. Không đun sôi.',
-      tip: 'Làm ấm nhẹ, có thể kiểm soát nhiệt độ khoảng 50–60°C.'
+      title: 'LÀM ẤM HỖN HỢP GIẤM VÀ NƯỚC',
+      image: 'assets/images/process-step-3.jpg',
+      bullets: [
+        'Đong 300 ml giấm trắng và 300 ml nước sạch.',
+        'Cho hai thành phần vào nồi sạch.',
+        'Làm ấm nhẹ, có thể kiểm soát nhiệt độ khoảng 50–60°C.',
+        'Tắt bếp, không đun sôi.'
+      ],
+      purpose: 'Tạo môi trường ấm giúp quá trình ngâm chiết diễn ra thuận lợi hơn.'
     },
     {
       step: 4,
       title: 'NGÂM VỎ CAM VÀ QUẾ',
-      emoji: '',
-      image: 'assets/images/Screenshot 2026-12-10 212803.png',
-      summary: 'Cho vỏ cam đã sơ chế vào hỗn hợp giấm và nước ấm.',
-      details: 'Đậy nắp nồi và để hỗn hợp nguội tự nhiên.',
-      tip: 'Thời gian ngâm dự kiến: 2 giờ.'
+      image: 'assets/images/process-step-4.jpg',
+      bullets: [
+        'Cho vỏ cam đã sơ chế vào hỗn hợp giấm và nước ấm.',
+        'Bổ sung quế theo lượng đã được nhóm thống nhất.',
+        'Đậy nắp nồi và để hỗn hợp nguội tự nhiên.',
+        'Thời gian ngâm dự kiến: 2 giờ.'
+      ],
+      purpose: 'Hỗ trợ giải phóng các hợp chất hòa tan và hợp chất tạo hương từ vỏ cam, quế vào dung dịch.'
     },
     {
       step: 5,
-      title: 'LỌC DUNG DỊCH VÀ BỔ SUNG TINH DẦU',
-      emoji: '',
-      image: 'assets/images/Dụng cụ lọc và nước cam vàng (1).png',
-      summary: 'Tách phần nguyên liệu rắn khỏi dung dịch thu được.',
-      details: 'Sử dụng rây lọc mịn hoặc vải lọc sạch để tách hoàn toàn bã vỏ trái cây, cặn quế và các hạt lơ lửng khỏi phần dịch chiết lỏng. Bã vỏ sau khi lọc có thể tiếp tục mang đi ủ phân hữu cơ.',
-      tip: 'Lọc 2 lần (lọc thô rồi lọc tinh) giúp dung dịch trong hơn và không làm nghẹt vòi phun.'
+      title: 'LỌC HỖN HỢP',
+      image: 'assets/images/process-step-5.jpg',
+      bullets: [
+        'Đợi hỗn hợp nguội hoàn toàn.',
+        'Dùng rây lọc hoặc vải lọc sạch để tách phần bã vỏ cam và quế.',
+        'Thu lấy phần dung dịch sau lọc.',
+        'Việc bổ sung tinh dầu bạc hà cần được thử nghiệm ở lượng phù hợp, có hướng dẫn chuyên môn vì tinh dầu không tan hoàn toàn trong nước và có thể tách lớp.'
+      ],
+      purpose: 'Loại bỏ bã nguyên liệu, thu được phần dung dịch tương đối đồng nhất trước khi hoàn thiện công thức.'
     },
     {
       step: 6,
-      title: 'Hoàn thiện và đánh giá mẫu thử',
-      emoji: '',
-      image: 'assets/images/step-6-evaluate.jpg',
-      summary: 'Pha loãng theo tỉ lệ phù hợp, bảo quản và đánh giá hiệu quả thực tế.',
-      details: 'Pha dịch chiết thu được với nước sạch theo tỉ lệ nghiên cứu, chiết vào chai xịt có nhãn ghi ngày thực hiện. Tiến hành kiểm tra cảm quan (màu sắc, mùi hương), đo độ pH và thử nghiệm lau các vết bẩn nhẹ trên bàn ăn.',
-      tip: 'Bảo quản mẫu thử nơi râm mát, tránh ánh nắng để duy trì hương thơm tự nhiên lâu hơn.'
+      title: 'ĐÓNG CHAI VÀ HOÀN THIỆN MẪU THỬ',
+      image: 'assets/images/process-step-6.jpg',
+      bullets: [
+        'Sử dụng chai sạch, khô và phù hợp với dung dịch.',
+        'Rót dung dịch đã lọc vào chai.',
+        'Gắn nhãn ghi tên sản phẩm, thành phần, ngày pha chế và lưu ý sử dụng.',
+        'Theo dõi tình trạng dung dịch trong quá trình bảo quản.'
+      ],
+      purpose: 'Hoàn thiện mẫu thử phục vụ đánh giá hiệu quả làm sạch và trải nghiệm người dùng.'
     }
   ],
 
-  scienceTopics: [
-    {
-      id: 'essential-oils',
-      category: 'Hoạt chất & Tinh dầu',
-      title: 'Tinh dầu và hợp chất tự nhiên',
-      subtitle: 'Vì sao vỏ cam có mùi đặc trưng?',
-      emoji: '',
-      color: '#FCE7D6',
-      summary: 'Khám phá những túi tinh dầu siêu nhỏ nằm ngay dưới bề mặt vỏ cam.',
-      content: [
-        'Khi bạn bóp nhẹ một miếng vỏ cam tươi, những tia sương li ti bắn ra mang theo hương thơm nồng nàn — đó chính là tinh dầu tự nhiên thoát ra từ hàng nghìn túi dầu (oil glands) nằm ở lớp vỏ ngoài màu cam/vàng (gọi là lớp flavedo).',
-        'Tinh dầu thực chất là hỗn hợp của nhiều hợp chất hữu cơ dễ bay hơi (terpene, aldehyde, ester...). Trong tự nhiên, cây có múi tạo ra tinh dầu để tự bảo vệ trước côn trùng và nấm mốc.',
-        'Nhờ tính chất thơm tự nhiên và khả năng hòa tan chất béo nhẹ, tinh dầu vỏ cam được ứng dụng rất rộng rãi trong các sản phẩm làm sạch thân thiện môi trường.'
-      ],
-      keyTakeaway: 'Hương thơm đặc trưng của vỏ cam đến từ các hợp chất hữu cơ dễ bay hơi chứa trong túi tinh dầu ở lớp vỏ ngoài.',
-      quiz: {
-        question: 'Túi tinh dầu của quả cam tập trung chủ yếu ở bộ phận nào?',
-        options: [
-          'Lớp vỏ ngoài có màu (flavedo)',
-          'Lớp cùi trắng bên trong',
-          'Hạt cam'
-        ],
-        correctIndex: 0,
-        explanation: 'Chính xác! Lớp vỏ ngoài (flavedo) chứa dày đặc các túi tinh dầu tạo nên hương thơm đặc trưng.'
+  // Dữ liệu Trò chơi Phân loại rác (3 cấp độ) & Ngân hàng 10 câu hỏi Trắc nghiệm khoa học
+  wasteGame: {
+    bins: [
+      {
+        id: 'recycle',
+        name: 'Rác tái chế',
+        shortHint: 'Đồ có thể tái chế',
+        color: '#22A447',
+        bgSoft: '#E7F9EC',
+        icon: '♻️'
+      },
+      {
+        id: 'organic',
+        name: 'Rác thực phẩm',
+        shortHint: 'Rác từ thức ăn',
+        color: '#F59E0B',
+        bgSoft: '#FEF6E0',
+        icon: '🍎'
+      },
+      {
+        id: 'other',
+        name: 'Rác loại khác',
+        shortHint: 'Rác khác / khó tái chế',
+        color: '#EF4444',
+        bgSoft: '#FEECEC',
+        icon: '⚠️'
       }
-    },
-    {
-      id: 'limonene',
-      category: 'Hoạt chất & Tinh dầu',
-      title: 'Limonene',
-      subtitle: 'Một hợp chất phổ biến trong tinh dầu của nhiều loại quả có múi',
-      emoji: '',
-      color: '#E2EAD1',
-      summary: 'Tìm hiểu về D-Limonene — hợp chất giúp hòa tan vết dầu mỡ nhẹ trong vỏ cam.',
-      content: [
-        'D-Limonene là một hợp chất hydrocarbon thuộc nhóm monoterpene với công thức phân tử C₁₀H₁₆, chiếm từ 70% đến hơn 90% thành phần tinh dầu trong vỏ cam.',
-        'Điểm đặc biệt của Limonene là cấu trúc không phân cực. Theo nguyên lý hóa học "chất tương đồng hòa tan nhau" (like dissolves like), Limonene có khả năng tương tác và làm lỏng các vết dầu mỡ, sáp hoặc chất bẩn không phân cực trên mặt bàn.',
-        'Bên cạnh đó, Limonene có khả năng phân hủy sinh học tự nhiên, ít gây tồn dư hóa chất độc hại trong nguồn nước.'
-      ],
-      keyTakeaway: 'Limonene (C₁₀H₁₆) là thành phần chính trong tinh dầu vỏ cam, giúp hỗ trợ hòa tan vết dầu mỡ nhẹ nhờ tính không phân cực.',
-      quiz: {
-        question: 'Vì sao Limonene có khả năng hỗ trợ làm sạch các vết dầu mỡ nhẹ?',
+    ],
+    level1Items: [
+      { id: 'l1-paper', name: 'Giấy vụn', icon: '📄', bin: 'recycle', note: 'Giấy sạch có thể thu gom để tái chế.' },
+      { id: 'l1-bottle', name: 'Chai nhựa', icon: '🧴', bin: 'recycle', note: 'Chai nhựa PET là rác tái chế phổ biến.' },
+      { id: 'l1-orange', name: 'Vỏ cam', icon: '🍊', bin: 'organic', note: 'Vỏ cam là rác thực phẩm hữu cơ — nguyên liệu vàng của PEELVERSE!' },
+      { id: 'l1-boba', name: 'Ly trà sữa còn thừa', icon: '🧋', bin: 'other', note: 'Ly nhựa dính đồ uống chưa rửa sạch khó tái chế, xếp vào rác khác.' },
+      { id: 'l1-banana', name: 'Vỏ chuối', icon: '🍌', bin: 'organic', note: 'Vỏ chuối là rác thực phẩm, phân hủy hữu cơ tự nhiên.' },
+      { id: 'l1-can', name: 'Lon nước ngọt', icon: '🥫', bin: 'recycle', note: 'Lon nhôm có khả năng tái chế rất cao.' }
+    ],
+    level2Items: [
+      { id: 'l2-cup', name: 'Cốc nhựa sạch', icon: '🥤', bin: 'recycle', note: 'Cốc nhựa sạch khô thuộc nhóm rác tái chế.' },
+      { id: 'l2-boba', name: 'Ly trà sữa bẩn', icon: '🧋', bin: 'other', note: 'Ly còn nước và ống hút nhựa lẫn tạp chất xếp vào rác khác.' },
+      { id: 'l2-can', name: 'Lon nhôm', icon: '🥫', bin: 'recycle', note: 'Lon kim loại thuộc nhóm rác tái chế.' },
+      { id: 'l2-milk', name: 'Vỏ hộp sữa giấy', icon: '🥛', bin: 'recycle', note: 'Vỏ hộp sữa làm sạch và gấp gọn có thể tái chế.' },
+      { id: 'l2-banana', name: 'Vỏ chuối', icon: '🍌', bin: 'organic', note: 'Vỏ trái cây thuộc nhóm rác thực phẩm.' },
+      { id: 'l2-chips', name: 'Vỏ gói bim bim', icon: '🛍️', bin: 'other', note: 'Bao bì màng ghép nhôm-nhựa khó tái chế, cho vào rác khác.' },
+      { id: 'l2-pizza', name: 'Hộp pizza dính dầu', icon: '🍕', bin: 'other', note: 'Bìa carton thấm dầu mỡ không thể tái chế như giấy sạch.' },
+      { id: 'l2-foam', name: 'Hộp xốp đựng cơm', icon: '🥡', bin: 'other', note: 'Hộp xốp EPS dùng một lần dính thức ăn xếp vào rác loại khác.' },
+      { id: 'l2-battery', name: 'Pin đã qua sử dụng', icon: '🔋', bin: 'other', note: 'Pin chứa kim loại nặng, tuyệt đối không bỏ chung rác tái chế hay thực phẩm.' },
+      { id: 'l2-orange', name: 'Vỏ cam quýt', icon: '🍊', bin: 'organic', note: 'Vỏ cam quýt thuộc rác thực phẩm và có thể tái sử dụng làm PEELVERSE!' }
+    ],
+    // Đúng nguyên văn 10 câu hỏi trắc nghiệm từ PDF trang 13–15 (game random 3 câu mỗi lượt)
+    quizQuestions: [
+      {
+        id: 1,
+        question: 'Hợp chất nào trong vỏ cam có khả năng hỗ trợ hòa tan các vết bẩn dầu mỡ?',
+        options: ['A. Pectin', 'B. Limonene', 'C. Hesperidin', 'D. Cinnamaldehyde'],
+        correctIndex: 1,
+        explanation: 'Limonene trong tinh dầu vỏ cam tạo mùi thơm đặc trưng và hỗ trợ hòa tan vết bẩn dầu mỡ.'
+      },
+      {
+        id: 2,
+        question: 'Axit citric có trong vỏ chanh có tác dụng gì?',
         options: [
-          'Vì Limonene là hợp chất không phân cực, tương thích tốt với dầu mỡ',
-          'Vì Limonene có tính kiềm rất mạnh',
-          'Vì Limonene làm đông cứng dầu mỡ'
-        ],
-        correctIndex: 0,
-        explanation: 'Tuyệt vời! Theo nguyên lý "tương đồng hòa tan nhau", Limonene không phân cực dễ dàng hòa tan dầu mỡ.'
-      }
-    },
-    {
-      id: 'ph-scale',
-      category: 'Cơ chế làm sạch',
-      title: 'Độ pH',
-      subtitle: 'Axit, bazơ và cách hiểu thang đo pH',
-      emoji: '',
-      color: '#E2F0FA',
-      hasPhWidget: true,
-      summary: 'Thang đo từ 0 đến 14 giúp ta hiểu tính axit của giấm trắng và độ an toàn khi làm sạch.',
-      content: [
-        'Độ pH là thước đo mức độ axit hay bazơ (kiềm) của một dung dịch nước, chạy trên thang từ 0 đến 14. pH = 7 là trung tính (như nước tinh khiết); pH < 7 có tính axit; pH > 7 có tính bazơ.',
-        'Giấm trắng chứa axit axetic loãng nên có độ pH khoảng 2.4 – 3.0. Khi pha loãng với nước theo tỉ lệ phù hợp, độ pH tăng nhẹ lên khoảng 3.5 – 4.5 — đủ để làm sạch cặn khoáng nhẹ mà vẫn dịu với các bề mặt bàn thông thường.',
-        'Hiểu độ pH giúp ta biết nên và không nên dùng dung dịch lên bề mặt nào (ví dụ: tránh dùng dung dịch axit lên đá cẩm thạch giàu CaCO₃).'
-      ],
-      keyTakeaway: 'Thang pH giúp đánh giá tính axit/bazơ của mẫu thử và lựa chọn bề mặt sử dụng an toàn.',
-      quiz: {
-        question: 'Giấm trắng có độ pH khoảng 2.5 – 3.0, nghĩa là giấm trắng có tính chất gì?',
-        options: [
-          'Tính bazơ (kiềm) mạnh',
-          'Tính trung tính',
-          'Tính axit nhẹ'
+          'A. Tạo màu cho dung dịch',
+          'B. Tạo độ ngọt',
+          'C. Hỗ trợ loại bỏ cặn khoáng',
+          'D. Làm tăng độ đặc của dung dịch'
         ],
         correctIndex: 2,
-        explanation: 'Đúng rồi! Dung dịch có pH nhỏ hơn 7 mang tính axit.'
-      }
-    },
-    {
-      id: 'solvents',
-      category: 'Cơ chế làm sạch',
-      title: 'Dung môi',
-      subtitle: 'Vì sao các chất có thể hòa tan trong những môi trường khác nhau?',
-      emoji: '',
-      color: '#FDF3D8',
-      summary: 'Hiểu cơ chế hòa tan giữa nước, giấm và tinh dầu trong mẫu thử PEELVERSE.',
-      content: [
-        'Dung môi là chất (thường ở thể lỏng) có khả năng hòa tan chất khác (chất tan) để tạo thành dung dịch. Nước là dung môi phân cực phổ biến và an toàn trong đời sống.',
-        'Trong quy trình PEELVERSE, hỗn hợp giấm và nước đóng vai trò môi trường tiếp xúc giúp hòa tan các hợp chất phân cực từ vỏ trái cây và quế, đồng thời mang theo các giọt tinh dầu siêu nhỏ phân tán trong dung dịch.',
-        'Bởi tinh dầu không tan hết trong nước, việc lắc nhẹ chai xịt trước khi dùng giúp phân tán đều tinh dầu trong dung dịch.'
-      ],
-      keyTakeaway: 'Mỗi dung môi hòa tan tốt những chất có tính phân cực tương đồng với nó.',
-      quiz: {
-        question: 'Vì sao nên lắc nhẹ chai dung dịch PEELVERSE trước khi xịt lau bàn?',
+        explanation: 'Axit citric giúp làm mềm và hỗ trợ loại bỏ cặn khoáng cũng như vết bẩn trên bề mặt.'
+      },
+      {
+        id: 3,
+        question: 'Hợp chất nào là thành phần chính tạo nên tính axit của giấm trắng?',
+        options: ['A. Axit axetic', 'B. Limonene', 'C. Eugenol', 'D. Pectin'],
+        correctIndex: 0,
+        explanation: 'Giấm trắng chứa Axit axetic tạo môi trường axit nhẹ giúp hỗ trợ loại bỏ cặn khoáng.'
+      },
+      {
+        id: 4,
+        question: 'Hợp chất Limonene thường có mùi hương đặc trưng nào?',
+        options: ['A. Mùi quế', 'B. Mùi bạc hà', 'C. Mùi cam, chanh', 'D. Mùi hoa hồng'],
+        correctIndex: 2,
+        explanation: 'Limonene là hợp chất tạo mùi hương tươi mát đặc trưng của các loại quả họ cam, chanh, quýt.'
+      },
+      {
+        id: 5,
+        question: 'Nước (H₂O) đóng vai trò gì trong dung dịch PEELVERSE?',
         options: [
-          'Để tạo bọt xà phòng',
-          'Để phân tán đều các giọt tinh dầu trong môi trường nước - giấm',
-          'Để làm lạnh dung dịch'
+          'A. Chất tạo màu',
+          'B. Dung môi giúp hòa tan và phân tán các thành phần',
+          'C. Chất tạo hương',
+          'D. Chất tẩy dầu mỡ chính'
         ],
         correctIndex: 1,
-        explanation: 'Chính xác! Tinh dầu không phân cực có xu hướng nổi nhẹ lên trên, lắc đều giúp phân tán đồng nhất.'
-      }
-    },
-    {
-      id: 'extraction',
-      category: 'Cơ chế làm sạch',
-      title: 'Chiết xuất',
-      subtitle: 'Quá trình chuyển các hợp chất từ nguyên liệu vào môi trường',
-      emoji: '',
-      color: '#F3E8FD',
-      summary: 'Nguyên lý khuếch tán giúp "đánh thức" tinh chất từ vỏ trái cây vào dung dịch.',
-      content: [
-        'Chiết xuất (ngâm chiết) là quá trình tách các hợp chất mong muốn ra khỏi nguyên liệu rắn (vỏ trái cây, quế) bằng cách cho chúng tiếp xúc với dung môi lỏng trong một khoảng thời gian nhất định.',
-        'Tốc độ và hiệu quả chiết xuất phụ thuộc vào 3 yếu tố chính: diện tích bề mặt nguyên liệu (cắt nhỏ vỏ sẽ chiết nhanh hơn), thời gian tiếp xúc, và nhiệt độ môi trường.',
-        'Trong quá trình ngâm, bạn có thể quan sát trực tiếp dung dịch chuyển dần từ không màu sang sắc vàng hổ phách dịu nhẹ và dậy mùi thơm cam quế.'
-      ],
-      keyTakeaway: 'Cắt nhỏ nguyên liệu đồng đều giúp tăng diện tích tiếp xúc, tối ưu hóa quá trình chiết xuất.',
-      quiz: {
-        question: 'Thao tác nào giúp tăng tốc độ chiết xuất hợp chất từ vỏ trái cây?',
+        explanation: 'Nước (H₂O) làm dung môi an toàn giúp hòa tan và phân tán đều các thành phần trong dung dịch.'
+      },
+      {
+        id: 6,
+        question: 'Hợp chất Cinnamaldehyde được tìm thấy trong thành phần nào?',
+        options: ['A. Vỏ cam', 'B. Giấm trắng', 'C. Quế', 'D. Vỏ chanh'],
+        correctIndex: 2,
+        explanation: 'Cinnamaldehyde là hợp chất đặc trưng trong quế, mang lại mùi thơm ấm áp dễ chịu.'
+      },
+      {
+        id: 7,
+        question: 'Hesperidin trong vỏ quýt thuộc nhóm hợp chất nào?',
+        options: ['A. Flavonoid', 'B. Axit vô cơ', 'C. Protein', 'D. Chất béo'],
+        correctIndex: 0,
+        explanation: 'Hesperidin là một hợp chất thuộc nhóm Flavonoid có khả năng chống oxy hóa.'
+      },
+      {
+        id: 8,
+        question: 'Hợp chất Eugenol có đặc điểm nổi bật nào?',
         options: [
-          'Để nguyên cả quả không cắt',
-          'Cắt vỏ thành các miếng nhỏ có kích thước tương đối đồng đều',
-          'Đóng băng nguyên liệu trước khi ngâm'
+          'A. Tạo vị chua',
+          'B. Góp phần tạo hương thơm và có tiềm năng kháng vi sinh vật',
+          'C. Giúp hòa tan hoàn toàn trong nước',
+          'D. Tạo độ đặc cho dung dịch'
         ],
         correctIndex: 1,
-        explanation: 'Chuẩn xác! Cắt nhỏ làm tăng diện tích tiếp xúc giữa vỏ trái cây và dung môi.'
+        explanation: 'Eugenol trong quế giúp tạo hương thơm và có tiềm năng kháng vi sinh vật.'
+      },
+      {
+        id: 9,
+        question: 'Pectin có trong vỏ trái cây chủ yếu có vai trò gì?',
+        options: [
+          'A. Tạo hương thơm',
+          'B. Tạo tính axit',
+          'C. Tạo cấu trúc và liên kết các tế bào thực vật',
+          'D. Hòa tan dầu mỡ'
+        ],
+        correctIndex: 2,
+        explanation: 'Pectin là chất xơ tự nhiên trong thành tế bào thực vật, giúp tạo cấu trúc và liên kết tế bào.'
+      },
+      {
+        id: 10,
+        question: 'Hợp chất nào sau đây có khả năng chống oxy hóa?',
+        options: ['A. Flavonoid', 'B. Nước', 'C. Axit axetic', 'D. Limonene'],
+        correctIndex: 0,
+        explanation: 'Flavonoid (như Hesperidin trong vỏ cam, quýt) nổi bật với khả năng chống oxy hóa.'
       }
+    ]
+  },
+
+  // Đánh giá & Phản hồi mẫu ban đầu cho sản phẩm PEELVERSE (HOPE MVP)
+  defaultReviews: [
+    {
+      id: 'rev-1',
+      name: 'Nguyễn Minh Khôi',
+      role: 'Học sinh nội trú',
+      rating: 5,
+      tags: ['Hương thơm dễ chịu', 'Làm sạch tốt', 'Thân thiện môi trường'],
+      comment: 'Sau bữa ăn ở nhà ăn trường, xịt dung dịch HOPE MVP lau bàn thấy sạch vết dầu nhẹ rất nhanh, mùi vỏ cam pha chút quế thơm ấm chứ không hắc như nước lau hóa chất.',
+      createdAt: '2026-12-08'
     },
     {
-      id: 'filtration',
-      category: 'Cơ chế làm sạch',
-      title: 'Lọc',
-      subtitle: 'Cách tách các thành phần rắn và lỏng',
-      emoji: '',
-      color: '#E5F6EE',
-      summary: 'Kỹ thuật tách pha vật lý đơn giản giúp dung dịch trong sạch và sẵn sàng sử dụng.',
-      content: [
-        'Lọc là phương pháp vật lý dùng một lớp vật liệu có lỗ nhỏ (rây lọc, vải lọc, giấy lọc) để giữ lại các hạt chất rắn không tan và cho phần chất lỏng đi qua.',
-        'Trong dự án PEELVERSE, bước lọc giúp loại bỏ hoàn toàn xác vỏ cam, vụn quế và các chất xơ lơ lửng. Điều này vừa đảm bảo tính thẩm mỹ, vừa hạn chế nấm mốc phát sinh khi bảo quản và tránh tắc vòi phun.',
-        'Lọc nhiều cấp (từ rây thô đến vải mịn) là cách hiệu quả và tiết kiệm thời gian nhất trong phòng thí nghiệm học đường.'
-      ],
-      keyTakeaway: 'Lọc tách chất rắn khỏi chất lỏng dựa trên sự khác biệt về kích thước hạt so với lỗ lọc.',
-      quiz: {
-        question: 'Mục đích chính của bước lọc trong quy trình PEELVERSE là gì?',
-        options: [
-          'Làm tăng độ chua của giấm',
-          'Tách phần nguyên liệu rắn và cặn lơ lửng khỏi dung dịch lỏng',
-          'Thay đổi màu sắc vỏ trái cây'
-        ],
-        correctIndex: 1,
-        explanation: 'Chính xác! Lọc giúp thu được dung dịch trong, sạch cặn và dễ bảo quản.'
-      }
+      id: 'rev-2',
+      name: 'Cô Trần Thanh Hà',
+      role: 'Giáo viên',
+      rating: 5,
+      tags: ['Ý tưởng sáng tạo', 'An toàn, dịu nhẹ', 'Thân thiện môi trường'],
+      comment: 'Dự án xuất phát từ chính sinh hoạt nội trú hằng ngày nên rất gần gũi và có giá trị giáo dục cao. Bao bì HOPE MVP do các em thiết kế cũng rất đáng yêu!',
+      createdAt: '2026-12-06'
     },
     {
-      id: 'circular-economy',
-      category: 'So sánh & An toàn',
-      title: 'Kinh tế tuần hoàn',
-      subtitle: 'Tận dụng tài nguyên và giảm lãng phí thông qua tư duy tái sử dụng',
-      emoji: '',
-      color: '#E2EAD1',
-      summary: 'Khi rác thải của hoạt động này trở thành nguyên liệu đầu vào cho một giải pháp hữu ích mới.',
-      content: [
-        'Trong mô hình tuyến tính truyền thống (Khai thác → Sử dụng → Vứt bỏ), vỏ trái cây sau bữa ăn sẽ trở thành rác thải và nhanh chóng bị chôn lấp, phát sinh khí nhà kính khi phân hủy yếm khí.',
-        'Kinh tế tuần hoàn đặt câu hỏi ngược lại: làm sao để kéo dài vòng đời của tài nguyên? Với PEELVERSE, vỏ trái cây được "tái sinh" thành nguồn tinh dầu cho dung dịch lau bàn, và phần bã sau khi lọc vẫn có thể tiếp tục làm phân bón hữu cơ cho cây xanh.',
-        'Mỗi hành động nhỏ từ cuộc sống nội trú hằng ngày đều góp phần hình thành tư duy tiêu dùng bền vững và sáng tạo.'
-      ],
-      keyTakeaway: 'Không có "rác thải" nếu ta biết nhìn nhận chúng như một nguồn tài nguyên đặt đúng chỗ.',
-      quiz: {
-        question: 'Điều gì thể hiện rõ nhất tinh thần Kinh tế tuần hoàn trong dự án PEELVERSE?',
-        options: [
-          'Mua thật nhiều hóa chất tẩy rửa công nghiệp mới',
-          'Tận dụng vỏ trái cây bỏ đi để nghiên cứu tạo dung dịch lau bàn và tái sử dụng bã vỏ',
-          'Vứt bỏ toàn bộ vỏ trái cây sau mỗi bữa ăn'
-        ],
-        correctIndex: 1,
-        explanation: 'Tuyệt vời! Tận dụng rác hữu cơ làm đầu vào cho giải pháp mới là cốt lõi của kinh tế tuần hoàn.'
-      }
+      id: 'rev-3',
+      name: 'Lê Ngọc Bảo Trâm',
+      role: 'Học sinh nội trú',
+      rating: 4,
+      tags: ['Hương thơm dễ chịu', 'An toàn, dịu nhẹ'],
+      comment: 'Lau xong da tay không bị khô rát. Mình góp ý nhóm có thể thử thêm phiên bản hương vỏ chanh + bạc hà mát hơn cho mùa hè nhé!',
+      createdAt: '2026-12-03'
     }
   ],
 
-  badges: [
-    {
-      id: 'first-peel',
-      icon: 'citrus',
-      theme: 'amber',
-      emoji: '',
-      title: 'Nhà thám hiểm vỏ quả',
-      desc: 'Khám phá ít nhất 3 nguyên liệu trong phòng thí nghiệm.'
-    },
-    {
-      id: 'all-ingredients',
-      icon: 'flask',
-      theme: 'emerald',
-      emoji: '',
-      title: 'Chuyên gia nguyên liệu',
-      desc: 'Khám phá đầy đủ 4 nguyên liệu cốt lõi của PEELVERSE.'
-    },
-    {
-      id: 'science-spark',
-      icon: 'lightbulb',
-      theme: 'amber',
-      emoji: '',
-      title: 'Tia sáng khoa học',
-      desc: 'Hoàn thành ít nhất 3 bài học trong Thư viện kiến thức.'
-    },
-    {
-      id: 'master-chemist',
-      icon: 'beaker',
-      theme: 'emerald',
-      emoji: '',
-      title: 'Bậc thầy quy trình',
-      desc: 'Hoàn thành toàn bộ 6 bước quy trình thực hiện.'
-    },
-    {
-      id: 'game-starter',
-      icon: 'gamepad',
-      theme: 'amber',
-      emoji: '',
-      title: 'Người chơi tập sự',
-      desc: 'Vượt qua ít nhất 2 màn chơi mô phỏng.'
-    },
-    {
-      id: 'peelserve-champion',
-      icon: 'trophy',
-      theme: 'amber',
-      emoji: '',
-      title: 'Đại sứ PEELVERSE',
-      desc: 'Chinh phục toàn bộ 6 thử thách trong Mini Game.'
-    },
-    {
-      id: 'eco-scholar',
-      icon: 'sprout',
-      theme: 'emerald',
-      emoji: '',
-      title: 'Học giả xanh',
-      desc: 'Hoàn thành toàn bộ 7 chủ đề Kiến thức khoa học.'
-    },
-    {
-      id: 'peelverse-legend',
-      icon: 'crown',
-      theme: 'emerald',
-      emoji: '',
-      title: 'Huyền thoại PEELVERSE',
-      desc: 'Đạt 100% tiến trình khám phá trên toàn website.'
-    }
-  ],
-
+  // Giữ mảng tương thích để không lỗi bất kỳ module cũ nào
+  ingredients: [],
+  scienceTopics: [],
+  badges: [],
   shopProducts: []
 };

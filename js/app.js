@@ -1,86 +1,72 @@
 (() => {
   const DATA = window.PEELVERSE_DATA;
   const GAMES = window.PEELVERSE_GAMES;
-  const STORAGE_KEY = 'peelverse_progress_v1';
-  const SESSION_ROUTE_KEY = 'peelverse_session_route_v1';
-  const CART_STORAGE_KEY = 'peelverse_cart_v1';
+  const STORAGE_KEY = 'peelverse_progress_v2';
+  const SESSION_ROUTE_KEY = 'peelverse_session_route_v2';
+  const REVIEWS_STORAGE_KEY = 'peelverse_reviews_v1';
+  const RECENT_SEARCH_KEY = 'peelverse_recent_search_v1';
 
   const defaultState = {
-    exploredIngredients: [],
-    completedSteps: [],
-    completedScience: [],
-    clearedGames: {}, // { stageId: bestScore }
-    notifications: [
-      ' Chào mừng bạn đến với PEELVERSE — From Peel to Purpose!'
-    ]
+    exploredScienceIds: ['vo-cam'],
+    clearedRoleplay: false,
+    clearedWasteLevels: [],
+    bestWasteScore: 0
   };
-
-  const OFFICIAL_PRODUCTS = ((DATA && Array.isArray(DATA.shopProducts)) ? DATA.shopProducts : []).map((p) => ({
-    ...p,
-    source: 'official',
-    shopName: 'Chính hãng PEELVERSE',
-    creatorId: null,
-    dbId: null
-  }));
-  let communityProducts = [];
-  let communityLoaded = false;
-  let communityLoading = false;
-
-  function getAllShopProducts() {
-    return [...OFFICIAL_PRODUCTS, ...communityProducts];
-  }
-
-  let shopSourceFilter = 'Tất cả'; // 'Tất cả' | 'Chính hãng PEELVERSE' | 'Cộng đồng Nhà sáng tạo'
-  let shopViewTab = 'catalog'; // 'catalog' | 'orders'
 
   function cloneObj(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneObj(defaultState);
-      const merged = { ...cloneObj(defaultState), ...JSON.parse(raw) };
-      const validIngIds = new Set((DATA && Array.isArray(DATA.ingredients) ? DATA.ingredients : []).map((i) => i.id));
-      const origLen = Array.isArray(merged.exploredIngredients) ? merged.exploredIngredients.length : 0;
-      merged.exploredIngredients = Array.isArray(merged.exploredIngredients)
-        ? merged.exploredIngredients.filter((id) => validIngIds.has(id))
-        : [];
-      if (merged.exploredIngredients.length !== origLen) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-      }
-      return merged;
+      return { ...cloneObj(defaultState), ...JSON.parse(raw) };
     } catch {
       return cloneObj(defaultState);
     }
   }
 
-  function loadCart() {
+  function saveState() {
     try {
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      const officialIds = new Set(OFFICIAL_PRODUCTS.map((p) => p.id));
-      const cleaned = parsed.filter(
-        (entry) =>
-          entry &&
-          Number(entry.qty) > 0 &&
-          (officialIds.has(entry.id) || String(entry.id).startsWith('sb_'))
-      );
-      if (cleaned.length !== parsed.length) {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cleaned));
-      }
-      return cleaned;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      return [];
+      // ignore storage errors
+    }
+  }
+
+  function loadReviews() {
+    const defaults = (DATA && Array.isArray(DATA.defaultReviews) ? DATA.defaultReviews : []).map((r) => ({ ...r }));
+    try {
+      const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      if (!raw) return defaults;
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved) || saved.length === 0) return defaults;
+      return saved;
+    } catch {
+      return defaults;
+    }
+  }
+
+  function saveReviews(list) {
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // ignore
     }
   }
 
   let state = loadState();
-  let cart = loadCart(); // [{ id, qty }]
-  let lastOrderSummary = null;
+  let reviews = loadReviews();
 
   const urlParams = new URLSearchParams(window.location.search);
   const initialRouteParam = urlParams.get('route');
@@ -92,51 +78,35 @@
       return '';
     }
   })();
-  const allowedInitialRoutes = new Set(['home', 'about', 'lab', 'ingredients', 'process', 'science', 'game', 'creator']);
+
+  const allowedRoutes = new Set(['home', 'about', 'science', 'process', 'game', 'feedback']);
+  function normalizeRoute(r) {
+    if (r === 'lab' || r === 'ingredients' || r === 'ingredient-detail' || r === 'science-detail') return 'science';
+    if (r === 'game-play') return 'game';
+    if (r === 'shop') return 'about';
+    return allowedRoutes.has(r) ? r : 'home';
+  }
+
   let currentRoute =
-    initialHash === '#mo-phong'
+    initialHash === '#mo-phong' || initialHash === '#tro-choi'
       ? 'game'
-      : allowedInitialRoutes.has(initialRouteParam)
-      ? initialRouteParam
-      : allowedInitialRoutes.has(savedRoute)
-      ? savedRoute
+      : initialRouteParam
+      ? normalizeRoute(initialRouteParam)
+      : savedRoute
+      ? normalizeRoute(savedRoute)
       : 'home';
-  let activeLabTab = 'ingredients'; // 'ingredients' | 'process' | 'science'
-  let activeIngredientId = null;
-  let activeScienceId = null;
-  let activeGameStageId = null;
-  let ingredientFilter = 'Tất cả';
-  let ingredientSort = 'default';
-  let scienceFilter = 'Tất cả';
-  let shopCategory = 'Tất cả';
-  let shopPriceRange = 'all';
-  let shopSort = 'rating-desc';
 
-  function formatVND(amount) {
-    return `${amount.toLocaleString('vi-VN')}đ`;
-  }
+  let activeScienceIngredientId =
+    (DATA && DATA.scienceIngredients && DATA.scienceIngredients[0] && DATA.scienceIngredients[0].id) || 'vo-cam';
+  let activeGameMode = 'roleplay'; // 'roleplay' | 'waste'
+  let reviewFilter = 'all'; // 'all' | '5' | '4' | 'low'
 
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    updateHeaderStats();
-  }
-
-  function saveCart() {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    updateCartBadges();
-  }
-
-  function getCartTotalQty() {
-    return cart.reduce((sum, item) => sum + item.qty, 0);
-  }
-
-  function getCartTotalAmount() {
-    const all = getAllShopProducts();
-    return cart.reduce((sum, entry) => {
-      const prod = all.find((p) => p.id === entry.id);
-      return sum + (prod ? prod.price * entry.qty : 0);
-    }, 0);
-  }
+  const CONTACT = (DATA && DATA.contact) || {
+    zalo: '0355415501',
+    zaloUrl: 'https://zalo.me/0355415501',
+    email: 'peelverse.official@gmail.com',
+    mailto: 'mailto:peelverse.official@gmail.com'
+  };
 
   const prefersReducedMotion = () =>
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,375 +120,27 @@
     bar.classList.add('running');
   }
 
-  function triggerCartBounce() {
-    if (prefersReducedMotion()) return;
-    ['cartToggleBtn', 'sidebarCartBadge', 'bottomCartBadge'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('cart-bounce');
-      void el.offsetWidth;
-      el.classList.add('cart-bounce');
-    });
-  }
-
   function triggerEcoConfetti() {
     if (prefersReducedMotion()) return;
     const layer = document.getElementById('confettiLayer');
     if (!layer) return;
-    const colors = ['#F2B66D', '#78B982', '#FFF0DC', '#4C9862', '#E3F1DF'];
+    const colors = ['#F2B66D', '#78B982', '#FFF0DC', '#4C9862', '#E3F1DF', '#EA580C'];
     const cx = window.innerWidth * 0.5;
-    const cy = Math.min(window.innerHeight * 0.35, 280);
-    for (let i = 0; i < 24; i += 1) {
+    const cy = Math.min(window.innerHeight * 0.32, 260);
+    for (let i = 0; i < 28; i += 1) {
       const dot = document.createElement('span');
       dot.className = 'confetti-dot';
-      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
-      const dist = 70 + Math.random() * 140;
+      const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.4;
+      const dist = 80 + Math.random() * 150;
       dot.style.left = `${cx}px`;
       dot.style.top = `${cy}px`;
       dot.style.background = colors[i % colors.length];
       dot.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
-      dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist + 40)}px`);
+      dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist + 45)}px`);
       dot.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 540)}deg`);
       layer.appendChild(dot);
-      setTimeout(() => dot.remove(), 1000);
+      setTimeout(() => dot.remove(), 1050);
     }
-  }
-
-  function applyStaggerAndCountUp(view) {
-    if (prefersReducedMotion()) return;
-    const staggerSelectors =
-      '.stats-grid > *, .explore-grid > *, .ingredients-grid > *, .process-timeline > *, .science-grid > *, .game-stages-grid > *, .shop-grid > *, .badges-grid > *';
-    view.querySelectorAll(staggerSelectors).forEach((el, idx) => {
-      el.classList.add('stagger-item');
-      el.style.setProperty('--stagger-i', String(Math.min(idx, 8)));
-    });
-
-    // Smooth count-up for numeric stat values like "3/6" or "42%"
-    view.querySelectorAll('.stat-value, [data-countup]').forEach((el) => {
-      const raw = el.textContent.trim();
-      const match = raw.match(/^(\d+)(.*)$/);
-      if (!match) return;
-      const target = Number(match[1]);
-      const suffix = match[2];
-      if (target <= 0) return;
-      const duration = 420;
-      const start = performance.now();
-      const step = (now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = `${Math.round(target * eased)}${suffix}`;
-        if (progress < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  }
-
-  function addToCart(productId) {
-    const prod = getAllShopProducts().find((p) => p.id === productId);
-    if (!prod) return;
-    lastOrderSummary = null;
-    const existing = cart.find((c) => c.id === productId);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      cart.push({ id: productId, qty: 1 });
-    }
-    saveCart();
-    renderCartDrawer();
-    triggerCartBounce();
-    showToast(`Đã thêm "${prod.name}" vào giỏ!`);
-  }
-
-  function updateCartQty(productId, delta) {
-    const idx = cart.findIndex((c) => c.id === productId);
-    if (idx === -1) return;
-    cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) {
-      cart.splice(idx, 1);
-    }
-    saveCart();
-    renderCartDrawer();
-  }
-
-  function removeCartItem(productId) {
-    cart = cart.filter((c) => c.id !== productId);
-    saveCart();
-    renderCartDrawer();
-  }
-
-  function updateCartBadges() {
-    const total = getCartTotalQty();
-    const totalAmount = getCartTotalAmount();
-    const sideBadge = document.getElementById('sidebarCartBadge');
-    const headBadge = document.getElementById('headerCartCount');
-    const bottomBadge = document.getElementById('bottomCartBadge');
-    [sideBadge, headBadge, bottomBadge].forEach((el) => {
-      if (!el) return;
-      el.textContent = String(total);
-      el.classList.toggle('hidden', total === 0);
-    });
-
-    const floatBar = document.getElementById('floatingCartBar');
-    const floatSummary = document.getElementById('floatingCartSummary');
-    if (floatBar && floatSummary) {
-      floatSummary.textContent = `${total} món • ${formatVND(totalAmount)}`;
-      floatBar.classList.toggle('hidden', total === 0);
-    }
-  }
-
-  function openCartDrawer() {
-    renderCartDrawer();
-    document.getElementById('cartDrawer').classList.add('open');
-    document.getElementById('cartOverlay').classList.add('open');
-  }
-
-  function closeCartDrawer() {
-    document.getElementById('cartDrawer').classList.remove('open');
-    document.getElementById('cartOverlay').classList.remove('open');
-  }
-
-  const CONTACT = (DATA && DATA.contact) || {
-    zalo: '0355415501',
-    zaloUrl: 'https://zalo.me/0355415501',
-    email: 'peelverse.official@gmail.com',
-    mailto: 'mailto:peelverse.official@gmail.com'
-  };
-
-  function renderCartSupportBoxHtml() {
-    return `
-      <div class="cart-support-box">
-        <div class="cart-support-title inline-icon-heading">${PVIcon('sprout', 16)} <span>Cần tư vấn chọn sản phẩm làm sạch sinh học hoặc hỗ trợ đơn hàng?</span></div>
-        <div class="cart-support-links">
-          <div class="contact-chip-group">
-            <a href="${CONTACT.zaloUrl}" target="_blank" rel="noopener noreferrer" class="contact-link-pill">
-              ${PVIcon('message-circle', 15)}<span>Zalo: <strong>${CONTACT.zalo}</strong></span>
-            </a>
-            <button type="button" class="copy-btn" data-copy="${CONTACT.zalo}" data-copy-label="số Zalo" aria-label="Sao chép số Zalo">${PVIcon('copy', 15)}</button>
-          </div>
-          <div class="contact-chip-group">
-            <a href="${CONTACT.mailto}" class="contact-link-pill">
-              ${PVIcon('mail', 15)}<span><strong>${CONTACT.email}</strong></span>
-            </a>
-            <button type="button" class="copy-btn" data-copy="${CONTACT.email}" data-copy-label="Email" aria-label="Sao chép Email">${PVIcon('copy', 15)}</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderCartDrawer() {
-    const body = document.getElementById('cartDrawerBody');
-    const sub = document.getElementById('cartDrawerSub');
-    if (!body || !sub) return;
-
-    const totalQty = getCartTotalQty();
-    sub.textContent = `${totalQty} sản phẩm đã chọn`;
-
-    if (lastOrderSummary) {
-      body.innerHTML = `
-        <div class="cart-scroll-region">
-          <div class="cart-summary-box" style="background:linear-gradient(145deg,#F3F8E9,#FFFFFF);border-color:#C7DC9F;text-align:center;padding:24px 18px;">
-            <h3 style="margin-bottom:6px;">Đã ghi nhận yêu cầu đặt hàng PEELVERSE</h3>
-            <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:12px;">
-              Cảm ơn <strong>${lastOrderSummary.name}</strong> đã lựa chọn sản phẩm làm sạch sinh học từ vỏ trái cây PEELVERSE. Nhóm sẽ liên hệ qua <strong>${lastOrderSummary.contact}</strong> trong thời gian sớm nhất.
-            </p>
-            <div style="background:#FFFFFF;border:1px solid var(--border-soft);border-radius:12px;padding:12px;text-align:left;font-size:0.83rem;margin-bottom:14px;">
-              <div><strong>Mã đơn:</strong> #${lastOrderSummary.code}</div>
-              <div><strong>Số lượng:</strong> ${lastOrderSummary.qty} sản phẩm</div>
-              <div><strong>Tổng dự kiến:</strong> ${formatVND(lastOrderSummary.total)}</div>
-              <div><strong>Địa chỉ:</strong> ${lastOrderSummary.address}</div>
-            </div>
-            <button class="btn btn-primary" id="continueShoppingBtn" style="width:100%;">Tiếp tục xem sản phẩm sinh học</button>
-          </div>
-        </div>
-      `;
-      body.querySelector('#continueShoppingBtn').addEventListener('click', () => {
-        lastOrderSummary = null;
-        closeCartDrawer();
-        navigate('shop');
-      });
-      return;
-    }
-
-    if (cart.length === 0) {
-      body.innerHTML = `
-        <div class="cart-scroll-region">
-          <div style="text-align:center;padding:42px 16px;color:var(--text-muted);">
-            <div style="margin-bottom:12px;color:#5C9B68;">${PVIcon('shopping-bag', 42)}</div>
-            <h4 style="margin-bottom:6px;">Giỏ hàng đang trống</h4>
-            <p style="font-size:0.86rem;margin-bottom:18px;">Khám phá các dòng nước lau rửa, nước rửa chén enzyme và xịt khử mùi lành tính chiết xuất từ vỏ trái cây của PEELVERSE.</p>
-            <button class="btn btn-primary" id="goShopFromEmpty">Xem sản phẩm làm sạch sinh học →</button>
-          </div>
-          ${renderCartSupportBoxHtml()}
-        </div>
-      `;
-      body.querySelector('#goShopFromEmpty').addEventListener('click', () => {
-        closeCartDrawer();
-        navigate('shop');
-      });
-      return;
-    }
-
-    const totalAmount = getCartTotalAmount();
-
-    body.innerHTML = `
-      <div class="cart-scroll-region">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          ${cart
-            .map((entry) => {
-              const p = getAllShopProducts().find((item) => item.id === entry.id);
-              if (!p) return '';
-              return `
-              <div class="cart-item-row">
-                <img src="${p.image}" alt="${p.name}" class="cart-item-thumb" />
-                <div class="cart-item-info">
-                  <div class="cart-item-name">${p.name}</div>
-                  <div class="cart-item-price">${formatVND(p.price)}</div>
-                  <div class="qty-controls">
-                    <button class="qty-btn" data-qty-dec="${p.id}" aria-label="Giảm số lượng">−</button>
-                    <span style="font-size:0.84rem;font-weight:700;min-width:18px;text-align:center;">${entry.qty}</span>
-                    <button class="qty-btn" data-qty-inc="${p.id}" aria-label="Tăng số lượng">+</button>
-                  </div>
-                </div>
-                <button class="remove-item-btn" data-remove="${p.id}" title="Xóa sản phẩm" aria-label="Xóa">✕</button>
-              </div>
-            `;
-            })
-            .join('')}
-        </div>
-
-        <div class="cart-summary-box">
-          <div class="cart-summary-line">
-            <span>Tạm tính (${totalQty} món)</span>
-            <strong>${formatVND(totalAmount)}</strong>
-          </div>
-          <div class="cart-summary-line">
-            <span>Đóng gói giấy tái chế thân thiện</span>
-            <strong style="color:var(--green-mid);">Miễn phí</strong>
-          </div>
-          <div class="cart-summary-total">
-            <span>Tổng cộng</span>
-            <span style="color:var(--orange-deep);">${formatVND(totalAmount)}</span>
-          </div>
-        </div>
-
-        <form id="ecoOrderForm" class="order-form hidden">
-          <h4>Xác nhận đặt hàng (Thanh toán khi nhận hàng - COD)</h4>
-          <div class="form-field">
-            <label for="orderName">Họ và tên *</label>
-            <input id="orderName" type="text" required placeholder="VD: Nguyễn Minh Anh" />
-          </div>
-          <div class="form-field">
-            <label for="orderContact">Số điện thoại nhận hàng *</label>
-            <input id="orderContact" type="tel" required placeholder="VD: 0912 345 678" />
-          </div>
-          <div class="form-field">
-            <label for="orderAddress">Địa chỉ giao hàng *</label>
-            <input id="orderAddress" type="text" required placeholder="VD: Phòng 302, Ký túc xá..." />
-          </div>
-          <div class="form-field">
-            <label for="orderNote">Ghi chú thêm</label>
-            <textarea id="orderNote" rows="2" placeholder="VD: Giao buổi chiều, gọi trước khi đến..."></textarea>
-          </div>
-          <button type="submit" id="ecoOrderSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:4px;">
-            Xác nhận đặt hàng COD (${formatVND(totalAmount)})
-          </button>
-        </form>
-        ${renderCartSupportBoxHtml()}
-      </div>
-
-      <div class="cart-sticky-footer" id="cartStickyFooter">
-        <div class="cart-sticky-totals">
-          <span>Tổng cộng (${totalQty} món)</span>
-          <strong>${formatVND(totalAmount)}</strong>
-        </div>
-        <button type="button" id="proceedCheckoutBtn" class="btn btn-primary" style="width:100%;">
-          Tiến hành đặt hàng →
-        </button>
-      </div>
-    `;
-
-    body.querySelectorAll('[data-qty-dec]').forEach((btn) => {
-      btn.addEventListener('click', () => updateCartQty(btn.dataset.qtyDec, -1));
-    });
-    body.querySelectorAll('[data-qty-inc]').forEach((btn) => {
-      btn.addEventListener('click', () => updateCartQty(btn.dataset.qtyInc, 1));
-    });
-    body.querySelectorAll('[data-remove]').forEach((btn) => {
-      btn.addEventListener('click', () => removeCartItem(btn.dataset.remove));
-    });
-
-    const form = body.querySelector('#ecoOrderForm');
-    const proceedBtn = body.querySelector('#proceedCheckoutBtn');
-    const stickyFooter = body.querySelector('#cartStickyFooter');
-    if (proceedBtn && form) {
-      proceedBtn.addEventListener('click', () => {
-        form.classList.remove('hidden');
-        if (stickyFooter) stickyFooter.classList.add('hidden');
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        const nameInput = form.querySelector('#orderName');
-        if (nameInput) setTimeout(() => nameInput.focus(), 220);
-      });
-    }
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = form.querySelector('#orderName').value.trim();
-      const contact = form.querySelector('#orderContact').value.trim();
-      const address = form.querySelector('#orderAddress').value.trim();
-      const note = form.querySelector('#orderNote').value.trim();
-      if (!name || !contact || !address) return;
-
-      const submitBtn = form.querySelector('#ecoOrderSubmitBtn');
-      const auth = window.PEELVERSE_AUTH;
-      const creatorApi = window.PEELVERSE_CREATOR;
-      const user = auth && auth.getUser ? auth.getUser() : null;
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="auth-spinner"></span> Đang gửi đơn hàng...';
-      }
-
-      try {
-        let createdOrders = [];
-        if (user && creatorApi) {
-          createdOrders = await creatorApi.createOrdersForCart({
-            user,
-            cartItems: cart,
-            allProducts: getAllShopProducts(),
-            customer: { name, phone: contact, address, note }
-          });
-        }
-        const firstId = createdOrders[0] && createdOrders[0].id
-          ? String(createdOrders[0].id).slice(0, 8).toUpperCase()
-          : `PV${Math.floor(1000 + Math.random() * 9000)}`;
-
-        lastOrderSummary = {
-          code: firstId,
-          name,
-          contact,
-          address,
-          qty: getCartTotalQty(),
-          total: getCartTotalAmount()
-        };
-        cart = [];
-        saveCart();
-        addNotification(`Đã đặt đơn hàng #${lastOrderSummary.code} (${formatVND(lastOrderSummary.total)})!`);
-        showToast(`Đặt hàng thành công! Mã đơn #${lastOrderSummary.code}`);
-        renderCartDrawer();
-      } catch (err) {
-        showToast(`${creatorApi ? creatorApi.translateDbError(err) : 'Không thể lưu đơn hàng.'}`, 'warning');
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = `Xác nhận đặt hàng COD (${formatVND(totalAmount)})`;
-        }
-      }
-    });
-  }
-
-  function addNotification(msg) {
-    state.notifications.unshift(msg);
-    state.notifications = state.notifications.slice(0, 12);
-    saveState();
   }
 
   function showToast(msg, type = 'success') {
@@ -528,7 +150,6 @@
     toast.className = `toast toast-${type}`;
     toast.textContent = msg;
     container.appendChild(toast);
-    // Keep max 3 stacked toasts
     while (container.children.length > 3) {
       container.firstElementChild.remove();
     }
@@ -537,91 +158,40 @@
       toast.style.transform = 'translateY(8px)';
       toast.style.transition = '0.22s ease';
       setTimeout(() => toast.remove(), 230);
-    }, 2500);
+    }, 2600);
   }
 
   window.PEELVERSE_TOAST = showToast;
+  window.PEELVERSE_CONFETTI = triggerEcoConfetti;
 
-  function pruneStaleShopRefs() {
-    const validIds = new Set(getAllShopProducts().map((p) => p.id));
-    const prevLen = cart.length;
-    cart = cart.filter((entry) => entry && Number(entry.qty) > 0 && validIds.has(entry.id));
-    if (cart.length !== prevLen) {
-      saveCart();
-      updateCartBadges();
-    }
-    try {
-      const bmKey = 'peelverse_bookmarks_v1';
-      const rawBm = localStorage.getItem(bmKey);
-      if (rawBm) {
-        const parsed = JSON.parse(rawBm);
-        if (Array.isArray(parsed)) {
-          const cleanedBm = parsed.filter((b) => {
-            if (!b) return false;
-            const itemId = typeof b === 'string' ? b : b.item_id || b.id;
-            const isProductType = typeof b === 'object' && (b.item_type === 'product' || b.type === 'product');
-            if (isProductType) return validIds.has(itemId);
-            if (typeof itemId === 'string' && (itemId.startsWith('bio-') || itemId.startsWith('sb_'))) {
-              return validIds.has(itemId);
-            }
-            return true;
-          });
-          if (cleanedBm.length !== parsed.length) {
-            localStorage.setItem(bmKey, JSON.stringify(cleanedBm));
-          }
+  function openImageLightbox(src, alt) {
+    let lb = document.getElementById('pvDiagramLightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'pvDiagramLightbox';
+      lb.className = 'pv-lightbox-overlay';
+      lb.innerHTML = `
+        <button type="button" class="pv-lightbox-close" aria-label="Đóng ảnh phóng to">×</button>
+        <div class="pv-lightbox-content">
+          <img src="" alt="" />
+        </div>
+      `;
+      document.body.appendChild(lb);
+      lb.addEventListener('click', (e) => {
+        if (e.target === lb || e.target.closest('.pv-lightbox-close')) {
+          lb.classList.remove('open');
         }
-      }
-    } catch {
-      // ignore bookmark storage parse error
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lb.classList.contains('open')) lb.classList.remove('open');
+      });
     }
-  }
-
-  async function refreshCommunityProducts(force = false) {
-    if (!window.PEELVERSE_CREATOR) return;
-    if (communityLoading && !force) return;
-    communityLoading = true;
-    try {
-      communityProducts = await window.PEELVERSE_CREATOR.fetchActiveCommunityProducts();
-      communityLoaded = true;
-      pruneStaleShopRefs();
-    } catch (err) {
-      console.warn('[PEELVERSE Shop] Community products load skipped:', err);
-      communityLoaded = true;
-      pruneStaleShopRefs();
-    } finally {
-      communityLoading = false;
+    const img = lb.querySelector('img');
+    if (img) {
+      img.src = src;
+      img.alt = alt || '';
     }
-  }
-
-  function getOverallProgress() {
-    const total =
-      DATA.ingredients.length +
-      DATA.processSteps.length +
-      DATA.scienceTopics.length;
-    const done =
-      state.exploredIngredients.length +
-      state.completedSteps.length +
-      state.completedScience.length;
-    return Math.min(100, Math.round((done / total) * 100));
-  }
-
-  function updateHeaderStats() {
-    const pct = getOverallProgress();
-    const xpEl = document.getElementById('headerXp');
-    if (xpEl) xpEl.textContent = `${pct}%`;
-    const sidePctEl = document.getElementById('sidebarProgressPct');
-    if (sidePctEl) sidePctEl.textContent = `${pct}%`;
-    const ringEl = document.getElementById('headerProgressRing');
-    if (ringEl) {
-      const circumference = 94.25; // 2 * PI * 15
-      ringEl.style.strokeDashoffset = String(circumference * (1 - pct / 100));
-    }
-    const notifList = document.getElementById('notifList');
-    if (notifList) {
-      notifList.innerHTML = state.notifications
-        .map((n) => `<div class="notif-entry">${n}</div>`)
-        .join('');
-    }
+    lb.classList.add('open');
   }
 
   function focusElementWithPulse(selector) {
@@ -636,147 +206,47 @@
     }, 120);
   }
 
-  function renderBreadcrumb(items) {
-    // items: [{ label, route }] — last item is current
-    const prev = items.length > 1 ? items[items.length - 2] : { label: 'Trang chủ', route: 'home' };
-    return `
-      <div class="breadcrumb-bar">
-        <nav class="breadcrumb-nav" aria-label="Đường dẫn trang">
-          ${items
-            .map((it, idx) => {
-              const isLast = idx === items.length - 1;
-              if (isLast) return `<span class="breadcrumb-current">${it.label}</span>`;
-              return `<button type="button" class="breadcrumb-link" data-nav="${it.route}">${it.label}</button><span class="breadcrumb-sep">/</span>`;
-            })
-            .join('')}
-        </nav>
-        <button type="button" class="btn-back" style="margin-bottom:0;" data-nav="${prev.route}">← Quay lại</button>
-      </div>
-    `;
+  function applyStagger(view) {
+    if (prefersReducedMotion()) return;
+    const selectors =
+      '.home-highlights-grid > *, .about-values-grid > *, .sci-cards-grid > *, .process-grid > *, .feedback-list > *';
+    view.querySelectorAll(selectors).forEach((el, idx) => {
+      el.classList.add('stagger-item');
+      el.style.setProperty('--stagger-i', String(Math.min(idx, 8)));
+    });
   }
 
-  function getSmartNextStep() {
-    const nextIng = DATA.ingredients.find((i) => !state.exploredIngredients.includes(i.id));
-    if (nextIng) {
-      return {
-        emoji: nextIng.emoji,
-        kicker: 'Tiếp tục hành trình • Nguyên liệu',
-        title: `Khám phá "${nextIng.name}" (${state.exploredIngredients.length}/${DATA.ingredients.length})`,
-        cta: 'Khám phá ngay →',
-        action: () => navigate('ingredient-detail', nextIng.id)
-      };
-    }
-    const nextStep = DATA.processSteps.find((s) => !state.completedSteps.includes(s.step));
-    if (nextStep) {
-      return {
-        emoji: nextStep.emoji,
-        kicker: 'Tiếp tục hành trình • Quy trình 6 bước',
-        title: `Theo dõi Bước ${nextStep.step}: ${nextStep.title}`,
-        cta: 'Xem quy trình →',
-        action: () => {
-          navigate('process');
-          focusElementWithPulse(`[data-step-card="${nextStep.step}"]`);
-        }
-      };
-    }
-    const nextSci = DATA.scienceTopics.find((t) => !state.completedScience.includes(t.id));
-    if (nextSci) {
-      return {
-        emoji: nextSci.emoji,
-        kicker: 'Tiếp tục hành trình • Kiến thức khoa học',
-        title: `Học bài "${nextSci.title}" & làm quiz nhanh`,
-        cta: 'Học ngay →',
-        action: () => navigate('science-detail', nextSci.id)
-      };
-    }
-    const nextStage = GAMES.stages.find((g) => !state.clearedGames[g.id]);
-    if (nextStage) {
-      return {
-        emoji: nextStage.emoji,
-        kicker: 'Tiếp tục hành trình • Mini Game',
-        title: `Chinh phục Màn ${nextStage.id}: ${nextStage.title}`,
-        cta: 'Chơi ngay →',
-        action: () => navigate('game-play', nextStage.id)
-      };
-    }
-    return {
-      emoji: '',
-      kicker: 'Xuất sắc • Đã hoàn thành 100%',
-      title: 'Bạn đã chinh phục trọn bộ hành trình PEELVERSE! Ghé xem huy hiệu hoặc bộ sản phẩm làm sạch sinh học nhé.',
-      cta: 'Xem huy hiệu →',
-      action: () => navigate('progress')
-    };
-  }
-
-  function renderLabTabs(activeTab) {
-    const tabs = [
-      { id: 'ingredients', label: 'Nguyên liệu' },
-      { id: 'process', label: 'Quy trình 6 bước' },
-      { id: 'science', label: 'Khoa học & pH' }
-    ];
-    return `
-      <div class="pv-ltabs pv-ltabs--lab" data-ltabs-id="lab">
-        <div class="pv-ltabs__strip" aria-hidden="true"></div>
-        <div class="pv-ltabs__surface" aria-hidden="true">
-          <div class="pv-ltabs__gooLayer">
-            <div class="pv-ltabs__blob"></div>
-            <div class="pv-ltabs__body"></div>
-          </div>
-          <div class="pv-ltabs__indicator"></div>
-        </div>
-        <div class="pv-ltabs__nav" role="tablist" aria-label="Phòng Lab PEELVERSE">
-          ${tabs
-            .map(
-              (t) => `
-            <button type="button" class="pv-ltabs__btn ${activeTab === t.id ? 'active' : ''}" data-nav="${t.id}" role="tab" aria-selected="${activeTab === t.id}">
-              <span>${t.label}</span>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-      </div>
-    `;
+  function syncActiveNav(routeKey) {
+    document.querySelectorAll('.primary-nav-link, .bottom-nav-item[data-route]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.route === routeKey);
+    });
   }
 
   function navigate(route, param = null) {
     if (GAMES && GAMES.cleanup) GAMES.cleanup();
-    const resolvedRoute = route === 'lab' ? activeLabTab : route;
-    if (resolvedRoute === 'ingredients' || resolvedRoute === 'process' || resolvedRoute === 'science') {
-      activeLabTab = resolvedRoute;
+    const resolved = normalizeRoute(route);
+    currentRoute = resolved;
+    if (resolved === 'science' && param) {
+      activeScienceIngredientId = param;
     }
-    currentRoute = resolvedRoute;
-    activeIngredientId = resolvedRoute === 'ingredient-detail' ? param : null;
-    activeScienceId = resolvedRoute === 'science-detail' ? param : null;
-    activeGameStageId = resolvedRoute === 'game-play' ? param : null;
-    document.body.classList.toggle('in-game-play', resolvedRoute === 'game-play');
+    if (resolved === 'game' && (param === 'roleplay' || param === 'waste')) {
+      activeGameMode = param;
+    }
 
     try {
-      localStorage.setItem(SESSION_ROUTE_KEY, resolvedRoute === 'game-play' ? 'game' : resolvedRoute);
+      localStorage.setItem(SESSION_ROUTE_KEY, resolved);
     } catch {
       // ignore
     }
+
     if (window.history && window.history.replaceState) {
-      const nextHash = resolvedRoute === 'game' || resolvedRoute === 'game-play' ? '#mo-phong' : '';
+      const nextHash = resolved === 'game' ? '#tro-choi' : '';
       if (window.location.hash !== nextHash) {
         window.history.replaceState({}, document.title, window.location.pathname + window.location.search + nextHash);
       }
     }
 
-    const topNavKey =
-      resolvedRoute === 'home' || resolvedRoute === 'about'
-        ? 'home'
-        : resolvedRoute === 'ingredients' ||
-          resolvedRoute === 'ingredient-detail' ||
-          resolvedRoute === 'process' ||
-          resolvedRoute === 'science' ||
-          resolvedRoute === 'science-detail'
-        ? 'lab'
-        : resolvedRoute === 'game' || resolvedRoute === 'game-play'
-        ? 'game'
-        : '';
-
-    syncActiveNav(topNavKey);
+    syncActiveNav(resolved);
 
     const userMenu = document.getElementById('userAccountMenu');
     if (userMenu) userMenu.classList.add('hidden');
@@ -784,12 +254,14 @@
     if (searchPanel) searchPanel.classList.add('hidden');
 
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
-  function syncActiveNav(topNavKey) {
-    document.querySelectorAll('.primary-nav-link, .bottom-nav-item[data-route]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.route === topNavKey);
+  function bindNavTriggers(root) {
+    root.querySelectorAll('[data-nav]').forEach((el) => {
+      if (el.dataset.navBound === '1') return;
+      el.dataset.navBound = '1';
+      el.addEventListener('click', () => navigate(el.dataset.nav, el.dataset.navParam || null));
     });
   }
 
@@ -798,7 +270,7 @@
     view.classList.remove('view-enter');
     void view.offsetWidth;
     view.classList.add('view-enter');
-    applyStaggerAndCountUp(view);
+    applyStagger(view);
     bindNavTriggers(view);
 
     if (window.PEELVERSE_MOTION) {
@@ -810,979 +282,500 @@
 
   function render() {
     const view = document.getElementById('appView');
+    if (!view) return;
     if (currentRoute === 'home') renderHome(view);
     else if (currentRoute === 'about') renderAbout(view);
-    else if (currentRoute === 'ingredients') renderIngredients(view);
-    else if (currentRoute === 'ingredient-detail') renderIngredientDetail(view, activeIngredientId);
-    else if (currentRoute === 'process') renderProcess(view);
     else if (currentRoute === 'science') renderScience(view);
-    else if (currentRoute === 'science-detail') renderScienceDetail(view, activeScienceId);
+    else if (currentRoute === 'process') renderProcess(view);
     else if (currentRoute === 'game') renderGameHub(view);
-    else if (currentRoute === 'game-play') renderGamePlay(view, activeGameStageId);
-    else if (currentRoute === 'creator') renderCreatorRoute(view);
+    else if (currentRoute === 'feedback') renderFeedback(view);
     else renderHome(view);
-    bindNavTriggers(view);
     triggerViewTransition(view);
   }
 
-  // ===== 01. HOME VIEW (STREAMLINED BOTANICAL EDITORIAL) =====
+  // ===== 01. HOME VIEW (HERO WITH NEW HOPE MVP BOTTLE PHOTO) =====
   function renderHome(view) {
+    const heroBottle = (DATA.media && DATA.media.heroBottle) || 'assets/images/hero-bottle.jpg';
+    const avgRating = reviews.length
+      ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
+      : '5.0';
+
     view.innerHTML = `
-      <!-- Asymmetric Editorial Magazine Hero -->
       <section class="editorial-hero">
         <div class="editorial-hero-copy">
           <span class="eyebrow-tag">PEELVERSE • FROM PEEL TO PURPOSE</span>
           <h1 class="editorial-hero-title">Tận dụng vỏ trái cây cho giải pháp làm sạch hằng ngày.</h1>
           <p class="editorial-hero-desc">
-            PEELVERSE nghiên cứu và thử nghiệm chiết xuất tinh dầu từ vỏ cam sẵn có trong đời sống — hướng tới dung dịch hỗ trợ làm sạch dầu mỡ nhẹ trên bề mặt và giảm mùi hóa chất nồng.
+            PEELVERSE nghiên cứu và phát triển dung dịch lau bàn sinh học <strong>HOPE MVP</strong> từ vỏ cam, quýt, chanh kết hợp giấm trắng, nước và quế — dịu nhẹ, thơm tự nhiên và giảm thiểu rác thải hữu cơ trong môi trường học đường.
           </p>
           <div class="editorial-hero-actions">
-            <button type="button" class="btn btn-secondary" data-nav="lab">Vào Phòng Lab</button>
+            <button type="button" class="btn btn-primary" data-nav="about">Về PEELVERSE</button>
+            <button type="button" class="btn btn-secondary" data-nav="science">Khám phá Phòng Lab</button>
+            <button type="button" class="btn btn-secondary" data-nav="game">Chơi Mini Game →</button>
           </div>
         </div>
         <figure class="editorial-hero-figure">
-          <div class="editorial-figure-frame">
+          <div class="editorial-figure-frame hero-bottle-frame">
             <span class="pv-hero-aura" aria-hidden="true"></span>
-            <img src="assets/images/hero-peel.jpg" alt="Vỏ cam tươi giàu tinh dầu tự nhiên PEELVERSE" />
+            <img src="${heroBottle}" alt="Chai dung dịch lau bàn sinh học HOPE MVP 500ml của dự án PEELVERSE" />
             <span class="pv-oil-sparkle s1" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s2" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s3" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s4" aria-hidden="true"></span>
           </div>
-          <figcaption class="editorial-caption">FIG. 01 — CITRUS PEEL ESSENTIAL OIL &amp; D-LIMONENE</figcaption>
+          <figcaption class="editorial-caption">FIG. 01 — HOPE MVP • DUNG DỊCH LAU BÀN SINH HỌC PEELVERSE (500ML)</figcaption>
         </figure>
       </section>
 
-      <!-- Integrated Brand Story (Khởi nguồn • Sứ mệnh • Tầm nhìn) -->
-      <section class="editorial-story-section">
-        <div class="editorial-story-grid">
-          <div class="editorial-story-copy">
-            <span class="eyebrow-tag">KHỞI NGUỒN • SỨ MỆNH • TẦM NHÌN</span>
-            <h2 class="serif-heading" style="font-size:clamp(1.7rem,3vw,2.3rem);margin:6px 0 14px;">Giải pháp làm sạch từ những điều quen thuộc.</h2>
-            <p>
-              PEELVERSE bắt đầu từ những điều rất quen thuộc trong cuộc sống nội trú. Sau mỗi bữa ăn, vỏ cam thường bị bỏ đi khá nhiều, trong khi mặt bàn ăn lại cần một dung dịch hỗ trợ làm sạch dịu nhẹ, giảm mùi hóa chất nồng.
-            </p>
-            <p class="editorial-quote">
-              “Dự án đang được nghiên cứu và thử nghiệm trong đời sống để tận dụng nguồn vỏ trái cây sẵn có một cách thiết thực và tiết kiệm.”
-            </p>
-            <div class="editorial-mv-row">
-              <div>
-                <span class="eyebrow-tag">SỨ MỆNH</span>
-                <p style="margin-top:6px;">Tận dụng nguồn vỏ trái cây sẵn có, ứng dụng kiến thức khoa học tự nhiên vào việc làm sạch bề mặt hằng ngày.</p>
-              </div>
-              <div>
-                <span class="eyebrow-tag">TẦM NHÌN</span>
-                <p style="margin-top:6px;">Kết nối người nghiên cứu và cộng đồng sáng tạo sản phẩm xanh minh bạch, an toàn và thân thiện môi trường.</p>
-              </div>
-            </div>
-          </div>
-          <figure class="editorial-story-figure">
-            <div class="editorial-figure-frame">
-              <img src="assets/images/about-lab.jpg" alt="Phòng thí nghiệm chiết xuất vỏ cam PEELVERSE" />
-            </div>
-            <figcaption class="editorial-caption">FIG. 02 — BOTANICAL EXTRACTION LAB, PEELVERSE</figcaption>
-          </figure>
-        </div>
-      </section>
-
-    `;
-
-    bindNavTriggers(view);
-  }
-
-  // ===== 02. ABOUT PROJECT VIEW =====
-  function renderAbout(view) {
-    view.innerHTML = `
-      ${renderBreadcrumb([{ label: 'Trang chủ', route: 'home' }, { label: 'Về dự án' }])}
-      <div class="page-hero-header">
-        <h1 class="page-title">${PVIcon('sprout', 26)} <span>About Project</span> <span style="font-size:0.95rem;font-weight:600;color:var(--text-muted);">• Ý tưởng • Sứ mệnh • Tầm nhìn</span></h1>
-      </div>
-
-      <section class="about-story-card">
-        <div class="about-story-text">
-          <p class="lead">PEELVERSE bắt đầu từ những điều rất quen thuộc trong cuộc sống nội trú.</p>
-          <p>
-            Sau mỗi bữa ăn, chúng tôi tự dọn dẹp bàn ăn, và nhận ra rằng những loại rác hữu cơ như vỏ cam hay vỏ trái cây thường bị bỏ đi khá nhiều. Trong khi đó, bàn ăn sau khi sử dụng lại thường có những vết bẩn nhưng chưa có sẵn dung dịch lau bàn phù hợp để xử lý.
-          </p>
-          <p class="highlight-quote">
-            Từ những điều tưởng chừng nhỏ bé ấy, chúng tôi bắt đầu đặt câu hỏi: Liệu những vỏ trái cây thường bị bỏ đi có thể được tận dụng để tạo ra một dung dịch lau bàn?
-          </p>
-          <p style="margin-bottom:0;">
-            <strong>Đó chính là khởi nguồn của PEELVERSE</strong> — dự án nghiên cứu và thử nghiệm tận dụng vỏ trái cây, kết hợp kiến thức khoa học và tư duy sáng tạo để tạo ra một giải pháp làm sạch từ những nguyên liệu quen thuộc.
-          </p>
-        </div>
-        <div class="about-story-visual">
-          <img src="assets/images/about-lab.jpg" alt="Vỏ cam và bình thí nghiệm PEELVERSE" />
-        </div>
-      </section>
-
-      <section class="mission-vision-grid">
-        <article class="mv-card">
-          <div class="mv-icon" style="color:var(--orange-deep);">${PVIcon('target', 28)}</div>
+      <!-- Quick Exploration Hub -->
+      <section class="home-highlights-section">
+        <div class="section-head">
           <div>
-            <h3>Sứ mệnh</h3>
-            <p>
-              Tận dụng nguồn rác hữu cơ sẵn có, ứng dụng kiến thức khoa học vào đời sống và khuyến khích tư duy sáng tạo từ những vấn đề thực tế.
-            </p>
-          </div>
-        </article>
-        <article class="mv-card">
-          <div class="mv-icon" style="color:var(--green-mid);">${PVIcon('compass', 28)}</div>
-          <div>
-            <h3>Tầm nhìn</h3>
-            <p>
-              Biến những thứ tưởng chừng bị bỏ đi thành nguồn cảm hứng cho các giải pháp hữu ích, hướng đến lối sống bền vững hơn.
-            </p>
-          </div>
-        </article>
-      </section>
-
-      <div class="section-head">
-        <h2>Vấn đề rác thải vỏ trái cây & góc nhìn mới </h2>
-      </div>
-      <section class="waste-impact-grid">
-        <div class="impact-card">
-          <div class="impact-num">20–30%</div>
-          <h4 style="margin-bottom:6px;">Trọng lượng bị bỏ đi</h4>
-          <p style="font-size:0.86rem;color:var(--text-muted);">Phần lớn vỏ cam sau bữa ăn bị vứt chung với rác sinh hoạt hằng ngày.</p>
-        </div>
-        <div class="impact-card">
-          <div class="impact-num">70–95%</div>
-          <h4 style="margin-bottom:6px;">Hàm lượng D-Limonene</h4>
-          <p style="font-size:0.86rem;color:var(--text-muted);">Tinh dầu tự nhiên trong vỏ cam chứa Limonene — hợp chất hỗ trợ làm sạch dầu mỡ nhẹ.</p>
-        </div>
-        <div class="impact-card">
-          <div class="impact-num">100%</div>
-          <h4 style="margin-bottom:6px;">Vòng đời tuần hoàn</h4>
-          <p style="font-size:0.86rem;color:var(--text-muted);">Dịch chiết dùng làm sạch, phần bã vỏ sau lọc có thể tiếp tục ủ làm phân hữu cơ cho cây xanh.</p>
-        </div>
-      </section>
-
-      <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;">
-        <button class="btn btn-primary" data-nav="ingredients">Khám phá các nguyên liệu →</button>
-        <button class="btn btn-secondary" data-nav="process">Xem quy trình thực hiện</button>
-      </div>
-    `;
-
-    bindNavTriggers(view);
-  }
-
-  // ===== 03. INGREDIENTS VIEW =====
-  function renderIngredients(view) {
-    const categories = [
-      { key: 'Tất cả', icon: '⊞' },
-      { key: 'Trái cây', icon: '' },
-      { key: 'Chất lỏng', icon: '' },
-      { key: 'Gia vị', icon: '' },
-      { key: 'Thực vật', icon: '' }
-    ];
-
-    let list = DATA.ingredients.filter((item) =>
-      ingredientFilter === 'Tất cả' ? true : item.category === ingredientFilter
-    );
-
-    if (ingredientSort === 'core') {
-      list = [...list].sort((a, b) => Number(b.isCore) - Number(a.isCore));
-    } else if (ingredientSort === 'explored') {
-      list = [...list].sort(
-        (a, b) =>
-          Number(state.exploredIngredients.includes(b.id)) -
-          Number(state.exploredIngredients.includes(a.id))
-      );
-    }
-
-    view.innerHTML = `
-      ${renderLabTabs('ingredients')}
-      <div class="page-hero-header">
-        <div>
-          <span class="eyebrow-tag">PHÒNG LAB • THƯ VIỆN THÀNH PHẦN</span>
-          <h1 class="page-title">Nguyên liệu nghiên cứu</h1>
-          <p style="color:var(--text-muted);font-size:0.93rem;margin-top:4px;">
-            Tìm hiểu từng nguyên liệu, đặc tính khoa học, vai trò trong nghiên cứu PEELVERSE và những điều cần lưu ý.
-          </p>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <div class="filter-pills">
-          ${categories
-            .map(
-              (cat) => `
-            <button class="filter-pill ${ingredientFilter === cat.key ? 'active' : ''}" data-filter="${cat.key}">
-              <span>${cat.icon}</span> ${cat.key}
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-
-        <select id="ingredientSortSelect" class="sort-select" aria-label="Sắp xếp nguyên liệu">
-          <option value="default" ${ingredientSort === 'default' ? 'selected' : ''}>Sắp xếp: Mặc định</option>
-          <option value="core" ${ingredientSort === 'core' ? 'selected' : ''}>Nguyên liệu cốt lõi trước</option>
-          <option value="explored" ${ingredientSort === 'explored' ? 'selected' : ''}>Đã xem trước</option>
-        </select>
-      </div>
-
-      <section class="ingredients-grid">
-        ${list
-          .map((item) => {
-            const done = state.exploredIngredients.includes(item.id);
-            return `
-            <article class="ingredient-card" data-ingredient="${item.id}">
-              <div class="ingredient-media">
-                <img src="${item.image}" alt="${item.name}" />
-                ${item.isCore ? `<span class="core-badge">Cốt lõi</span>`: ''}
-                <span class="progress-badge ${done ? 'done' : ''}">${done ? '100% ✓' : '0%'}</span>
-              </div>
-              <div class="ingredient-footer">
-                <span class="ingredient-name">${item.emoji} ${item.name}</span>
-                <span class="circle-arrow">→</span>
-              </div>
-              <p class="ingredient-short-role">${item.shortRole}</p>
-            </article>
-          `;
-          })
-          .join('')}
-      </section>
-    `;
-
-    view.querySelectorAll('.filter-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ingredientFilter = btn.dataset.filter;
-        renderIngredients(view);
-      });
-    });
-
-    view.querySelector('#ingredientSortSelect').addEventListener('change', (e) => {
-      ingredientSort = e.target.value;
-      renderIngredients(view);
-    });
-
-    view.querySelectorAll('.ingredient-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        navigate('ingredient-detail', card.dataset.ingredient);
-      });
-    });
-  }
-
-  function renderIngredientDetail(view, id) {
-    const item = DATA.ingredients.find((i) => i.id === id);
-    if (!item) return navigate('ingredients');
-
-    if (!state.exploredIngredients.includes(item.id)) {
-      state.exploredIngredients.push(item.id);
-      addNotification(`Bạn vừa khám phá nguyên liệu: ${item.name}!`);
-      showToast(`Đã khám phá: ${item.name} (+100%)`);
-      saveState();
-    }
-
-    view.innerHTML = `
-      ${renderBreadcrumb([
-        { label: 'Trang chủ', route: 'home' },
-        { label: 'Nguyên liệu', route: 'ingredients' },
-        { label: item.name }
-      ])}
-
-      <section class="detail-hero">
-        <img src="${item.image}" alt="${item.name}" />
-        <div>
-          <div class="detail-tags">
-            <span class="detail-tag">${item.category}</span>
-            <span class="detail-tag" style="background:var(--bg-peach);color:var(--orange-deep);">
-              ${item.isCore ? 'Nguyên liệu nghiên cứu chính' : 'Nguyên liệu mở rộng'}
-            </span>
-            <span class="detail-tag" style="background:var(--green-dark);color:#FFF;">✓ Đã khám phá</span>
-          </div>
-          <h1 style="font-size:2rem;margin-bottom:10px;">${item.emoji} ${item.name}</h1>
-          <p style="color:var(--text-main);font-size:0.96rem;margin-bottom:14px;">${item.description}</p>
-          <div style="background:var(--bg-sage-soft);padding:12px 16px;border-radius:14px;font-size:0.9rem;">
-            <strong>Vai trò trong nghiên cứu:</strong> ${item.researchRole}
+            <span class="eyebrow-tag">KHÁM PHÁ TOÀN BỘ DỰ ÁN</span>
+            <h2 class="serif-heading" style="font-size:clamp(1.6rem,2.6vw,2.1rem);margin-top:6px;">Hành trình từ vỏ trái cây đến bàn ăn sạch</h2>
           </div>
         </div>
-      </section>
 
-      <section class="detail-grid">
-        <div class="info-box">
-          <h3> Thành phần chính</h3>
-          <ul>${item.composition.map((c) => `<li>${c}</li>`).join('')}</ul>
-        </div>
-        <div class="info-box">
-          <h3> Đặc tính khoa học</h3>
-          <ul>${item.properties.map((p) => `<li>${p}</li>`).join('')}</ul>
-        </div>
-        <div class="info-box warning-box" style="grid-column: 1 / -1;">
-          <h3> Lưu ý khi nghiên cứu & sử dụng</h3>
-          <ul>${item.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
+        <div class="home-highlights-grid">
+          <article class="home-hl-card" data-nav="about" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('sprout', 22)}</div>
+            <h3>Về PEELVERSE</h3>
+            <p>Câu chuyện khởi nguồn từ nhà ăn nội trú, ý tưởng tận dụng vỏ cam quýt và giá trị cộng đồng.</p>
+            <span class="home-hl-cta">Đọc câu chuyện →</span>
+          </article>
+
+          <article class="home-hl-card" data-nav="science" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('flask', 22)}</div>
+            <h3>Kiến thức khoa học</h3>
+            <p>Nhấn vào từng thành phần (vỏ cam, chanh, quýt, giấm, nước, quế) để khám phá hợp chất và tác dụng.</p>
+            <span class="home-hl-cta">Mở Phòng Lab →</span>
+          </article>
+
+          <article class="home-hl-card" data-nav="process" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('beaker', 22)}</div>
+            <h3>Quy trình làm</h3>
+            <p>Hướng dẫn chi tiết từng bước sản xuất dung dịch PEELVERSE kèm hình ảnh thí nghiệm thực tế.</p>
+            <span class="home-hl-cta">Xem quy trình →</span>
+          </article>
+
+          <article class="home-hl-card" data-nav="game" data-nav-param="roleplay" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('gamepad', 22)}</div>
+            <h3>Trò chơi nhập vai 5 bước</h3>
+            <p>Tự tay thu gom, bóc xơ, ngâm muối, xay vừa, nấu tỉ lệ 1:1, lọc và đóng chai HOPE MVP!</p>
+            <span class="home-hl-cta">Chơi ngay →</span>
+          </article>
+
+          <article class="home-hl-card" data-nav="game" data-nav-param="waste" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('recycle', 22)}</div>
+            <h3>Phân loại rác &amp; Trắc nghiệm</h3>
+            <p>Thử thách 3 cấp độ kéo thả phân loại rác đúng thùng và trả lời ngẫu nhiên 3 câu hỏi khoa học.</p>
+            <span class="home-hl-cta">Thử thách 3 cấp độ →</span>
+          </article>
+
+          <article class="home-hl-card" data-nav="feedback" role="button" tabindex="0">
+            <div class="home-hl-icon">${PVIcon('star', 22)}</div>
+            <h3>Phản hồi &amp; Đánh giá (${avgRating} ★)</h3>
+            <p>Chia sẻ cảm nhận sau khi trải nghiệm sản phẩm PEELVERSE và góp ý giúp nhóm hoàn thiện hơn.</p>
+            <span class="home-hl-cta">Gửi đánh giá →</span>
+          </article>
         </div>
       </section>
     `;
 
-    bindNavTriggers(view);
-  }
-
-  // ===== 04. PROCESS VIEW =====
-  function renderProcess(view) {
-    view.innerHTML = `
-      ${renderLabTabs('process')}
-      <div class="page-hero-header">
-        <div>
-          <span class="eyebrow-tag">PHÒNG LAB • QUY TRÌNH CHIẾT XUẤT</span>
-          <h1 class="page-title">Quy trình thực hiện 6 bước</h1>
-          <p style="color:var(--text-muted);font-size:0.93rem;margin-top:4px;">
-            Tìm hiểu 6 bước nghiên cứu và tạo mẫu thử PEELVERSE từ thu gom nguyên liệu đến đánh giá hoàn thiện.
-          </p>
-        </div>
-      </div>
-
-      <section class="process-timeline">
-        ${DATA.processSteps
-          .map(
-            (s) => `
-            <article class="process-card" data-step-card="${s.step}">
-              ${
-                s.image
-                  ? `<div class="process-media">
-                      <img src="${s.image}" alt="Bước ${s.step}: ${s.title}" loading="lazy" />
-                      <span class="step-badge process-media-badge">Bước ${s.step}</span>
-                      <span class="process-media-emoji">${s.emoji}</span>
-                    </div>`
-                  : `<div class="process-card-top">
-                      <span class="step-badge">Bước ${s.step}</span>
-                      <span class="step-emoji">${s.emoji}</span>
-                    </div>`
-              }
-              <div class="process-card-body">
-                <h3>${s.title}</h3>
-                <p><strong>${s.summary}</strong></p>
-                <p>${s.details}</p>
-                <div class="process-detail-list">
-                  <strong>Mẹo nghiên cứu:</strong> ${s.tip}
-                </div>
-              </div>
-            </article>
-          `
-          )
-          .join('')}
-      </section>
-    `;
-
-    bindNavTriggers(view);
-  }
-
-  // ===== 05. SCIENCE KNOWLEDGE VIEW (INTERACTIVE SCIENCE LAB) =====
-  function renderScience(view) {
-    const filterCategories = [
-      { key: 'Tất cả', icon: 'sparkles' },
-      { key: 'Hoạt chất & Tinh dầu', icon: 'citrus' },
-      { key: 'Cơ chế làm sạch', icon: 'flask' },
-      { key: 'So sánh & An toàn', icon: 'check-circle' }
-    ];
-
-    const glossaryTerms = [
-      {
-        term: 'D-Limonene',
-        formula: 'C₁₀H₁₆',
-        desc: 'Hợp chất hydrocarbon không phân cực chiếm 70–95% trong tinh dầu vỏ cam và vỏ bưởi. Nhờ tính không phân cực, D-Limonene phá vỡ liên kết và hòa tan nhanh các vết dầu mỡ tự nhiên.'
-      },
-      {
-        term: 'Enzyme sinh học',
-        formula: 'Bio-Catalyst',
-        desc: 'Các protein xúc tác sinh học tạo ra khi lên men vỏ dứa, vỏ cam. Chúng cắt nhỏ các phân tử chất bẩn hữu cơ (dầu mỡ, tinh bột, đạm) thành mảnh dễ rửa trôi bằng nước.'
-      },
-      {
-        term: 'Terpene',
-        formula: 'Hợp chất thơm',
-        desc: 'Nhóm hợp chất hữu cơ dễ bay hơi tạo nên mùi hương tươi mát đặc trưng của vỏ quả có múi và thảo mộc như quế, sả, giúp khử mùi hôi tự nhiên.'
-      },
-      {
-        term: 'Chất hoạt động bề mặt',
-        formula: 'Surfactant',
-        desc: 'Phân tử có 1 đầu ưa nước và 1 đầu ưa dầu, đóng vai trò cầu nối giúp nước cuốn trôi chất bẩn dầu mỡ khỏi mặt bàn và chén bát.'
-      }
-    ];
-
-    const flashcards = [
-      {
-        frontTag: 'Vỏ cam ngọt',
-        icon: 'ph-orange-slice',
-        accent: '#EA580C',
-        question: 'Vì sao bóp nhẹ vỏ cam tươi lại có tia sương thơm bắn ra?',
-        answer: 'Lớp vỏ ngoài (flavedo) chứa hàng nghìn túi tinh dầu căng đầy D-Limonene. Khi bóp, áp suất làm vỡ túi dầu và giải phóng tinh dầu siêu mịn!'
-      },
-      {
-        frontTag: 'Vỏ bưởi xanh',
-        icon: 'ph-drop',
-        accent: '#059669',
-        question: 'Tinh dầu vỏ bưởi giúp khử mùi phòng và giày bằng cách nào?',
-        answer: 'Các phân tử Terpene bay hơi nhanh giúp trung hòa phân tử mùi ẩm mốc, đồng thời để lại hương thanh mát mà không cần hương liệu tổng hợp.'
-      },
-      {
-        frontTag: 'Vỏ dứa lên men',
-        icon: 'ph-flask',
-        accent: '#D97706',
-        question: 'Enzyme Bromelain từ vỏ dứa có tác dụng gì trong nước rửa chén?',
-        answer: 'Enzyme tự nhiên giúp phân giải mảng bám thức ăn và dầu mỡ nhẹ nhàng, giúp chén bát sạch nhanh, ít tốn nước tráng và dịu nhẹ cho da tay.'
-      },
-      {
-        frontTag: 'Vỏ cam & Giấm',
-        icon: 'ph-sparkle',
-        accent: '#0284C7',
-        question: 'Độ pH lý tưởng của dung dịch lau bàn từ vỏ quả là bao nhiêu?',
-        answer: 'Khoảng pH 3.5 – 4.5 (axit dịu nhẹ): đủ để làm sạch cặn khoáng & vết ố nhẹ trên bàn ăn nhưng vẫn êm dịu hơn nhiều so với hóa chất tẩy mạnh.'
-      }
-    ];
-
-    const filteredTopics = DATA.scienceTopics.filter((t) =>
-      scienceFilter === 'Tất cả' ? true : t.category === scienceFilter
-    );
-
-    view.innerHTML = `
-      ${renderLabTabs('science')}
-
-      <!-- Magazine-Style Science Hero Banner -->
-      <section class="science-lab-hero">
-        <div class="science-hero-content">
-          <span class="hero-badge" style="background:#FFF0DC;color:#28613D;">INTERACTIVE SCIENCE LAB • PEELVERSE</span>
-          <h1 class="page-title" style="margin-bottom:8px;">${PVIcon('book-open', 28)} <span>Khoa học đằng sau vỏ trái cây</span></h1>
-          <p style="color:var(--text-muted);max-width:640px;font-size:0.94rem;">
-            Khám phá cơ chế hóa học tự nhiên biến vỏ cam, bưởi, dứa thành giải pháp làm sạch sinh học qua sơ đồ trực quan và thư viện kiến thức.
-          </p>
-        </div>
-
-        <div class="science-highlights-grid">
-          <div class="science-hl-card">
-            <span class="science-hl-icon" style="background:#FFF0E3;color:#EA580C;"><i class="ph-duotone ph-orange-slice pv-duotone" style="font-size:22px;"></i></span>
-            <div>
-              <strong>70–95% D-Limonene</strong>
-              <span>Hoạt chất tách dầu mỡ tự nhiên</span>
-            </div>
-          </div>
-          <div class="science-hl-card">
-            <span class="science-hl-icon" style="background:#E3F6EE;color:#059669;"><i class="ph-duotone ph-flask pv-duotone" style="font-size:22px;"></i></span>
-            <div>
-              <strong>Enzyme sinh học</strong>
-              <span>Phân giải chất bẩn hữu cơ êm dịu</span>
-            </div>
-          </div>
-          <div class="science-hl-card">
-            <span class="science-hl-icon" style="background:#E4F3FC;color:#0284C7;"><i class="ph-duotone ph-drop pv-duotone" style="font-size:22px;"></i></span>
-            <div>
-              <strong>pH 3.5 – 4.5</strong>
-              <span>Dịu nhẹ bề mặt &amp; da tay</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Topic Filter Pills -->
-      <div class="filter-bar" style="margin-bottom:20px;">
-        <div class="filter-pills">
-          ${filterCategories
-            .map(
-              (c) => `
-            <button type="button" class="filter-pill ${scienceFilter === c.key ? 'active' : ''}" data-sci-filter="${c.key}">
-              ${PVIcon(c.icon, 16)} <span>${c.key}</span>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-      </div>
-
-      <!-- Interactive Bento Grid with Inline SVG Visual Diagrams -->
-      <section class="science-bento-grid">
-        ${
-          scienceFilter === 'Tất cả' || scienceFilter === 'Hoạt chất & Tinh dầu' || scienceFilter === 'Cơ chế làm sạch'
-            ? `
-        <!-- Bento Visual 1: D-Limonene Oil Breakdown Diagram Image + Lightbox -->
-        <article class="bento-card bento-span-2 bento-mechanism">
-          <div class="bento-card-head">
-            <span class="bento-tag" style="background:#FFF0E3;color:#C25B0A;">SƠ ĐỒ CƠ CHẾ</span>
-            <h3>Cơ chế D-Limonene phá vỡ &amp; cuốn trôi phân tử dầu mỡ</h3>
-            <p>Theo nguyên lý <strong>"tương đồng hòa tan nhau"</strong>, phân tử D-Limonene không phân cực len vào mảng dầu mỡ, tách chúng khỏi mặt bàn để khăn lau dễ dàng cuốn sạch.</p>
-          </div>
-          <div class="bento-diagram-frame" id="dLimoneneDiagramTrigger" role="button" tabindex="0" aria-label="Phóng to sơ đồ 3 bước cơ chế D-Limonene">
-            <img src="assets/images/co-che-d-limonene.jpg" alt="Sơ đồ 3 bước cơ chế D-Limonene phá vỡ và làm sạch dầu mỡ" loading="lazy" />
-          </div>
-          <p class="bento-diagram-mobile-hint">Chạm vào ảnh để phóng to</p>
-        </article>`
-            : ''
-        }
-
-        ${
-          scienceFilter === 'Tất cả' || scienceFilter === 'Cơ chế làm sạch' || scienceFilter === 'So sánh & An toàn'
-            ? `
-        <!-- Bento Visual 2: Interactive Colorful pH Scale 1 -> 14 -->
-        <article class="bento-card bento-span-2 bento-ph">
-          <div class="bento-card-head">
-            <span class="bento-tag" style="background:#E4F3FC;color:#0284C7;">THANG ĐO pH TRỰC QUAN (1 – 14)</span>
-            <h3>Vùng pH an toàn của PEELVERSE so với hóa chất tẩy mạnh</h3>
-            <p>Dung dịch vỏ quả pha loãng nằm ở vùng axit dịu nhẹ (pH 3.5–4.5), tránh xa ngưỡng kiềm ăn mòn (pH 12–14) của nhiều chất tẩy rửa công nghiệp.</p>
-          </div>
-          <div class="bento-svg-box">
-            <svg viewBox="0 0 640 132" fill="none" xmlns="http://www.w3.org/2000/svg" class="science-diagram-svg">
-              <defs>
-                <linearGradient id="phGradSvg" x1="16" y1="0" x2="624" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#EF4444"/>
-                  <stop offset="22%" stop-color="#F97316"/>
-                  <stop offset="42%" stop-color="#FACC15"/>
-                  <stop offset="52%" stop-color="#22C55E"/>
-                  <stop offset="72%" stop-color="#0EA5E9"/>
-                  <stop offset="100%" stop-color="#7C3AED"/>
-                </linearGradient>
-              </defs>
-              <!-- Spectrum bar -->
-              <rect x="16" y="58" width="608" height="22" rx="11" fill="url(#phGradSvg)"/>
-              <!-- Scale ticks -->
-              <text x="20" y="98" fill="#566250" font-size="11" font-weight="700">1 (Axit mạnh)</text>
-              <text x="152" y="98" fill="#C25B0A" font-size="11" font-weight="800">3.5 – 4.5</text>
-              <text x="302" y="98" fill="#15803D" font-size="11" font-weight="700">7 (Nước)</text>
-              <text x="518" y="98" fill="#6D28D9" font-size="11" font-weight="700">12–14 (Tẩy mạnh)</text>
-
-              <!-- Marker: PEELVERSE Safe Zone -->
-              <rect x="118" y="10" width="144" height="32" rx="10" fill="#2C4026"/>
-              <text x="190" y="30" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">PEELVERSE (pH ~4.0)</text>
-              <path d="M190 42V56" stroke="#2C4026" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="190" cy="69" r="7" fill="#FFFFFF" stroke="#2C4026" stroke-width="3"/>
-
-              <!-- Marker: Neutral Water -->
-              <circle cx="320" cy="69" r="5.5" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5"/>
-
-              <!-- Marker: Industrial Chemical -->
-              <rect x="478" y="10" width="146" height="32" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
-              <text x="551" y="30" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="700">Tẩy kiềm mạnh (~13)</text>
-              <path d="M551 42V56" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 2"/>
-              <circle cx="551" cy="69" r="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
-            </svg>
-          </div>
-        </article>`
-            : ''
-        }
-
-        ${
-          scienceFilter === 'Tất cả' || scienceFilter === 'So sánh & An toàn'
-            ? `
-        <!-- Bento Visual 3: Bio Cleaner vs Chemical Comparison -->
-        <article class="bento-card bento-span-full bento-compare">
-          <div class="bento-card-head">
-            <span class="bento-tag" style="background:#E3F6EE;color:#059669;">SO SÁNH &amp; AN TOÀN</span>
-            <h3>Nước lau rửa sinh học PEELVERSE vs Chất tẩy rửa hóa học công nghiệp</h3>
-          </div>
-          <div class="compare-grid">
-            ${[
-              { label: 'An toàn & dịu nhẹ cho da tay', bio: 95, chem: 35, bioNote: 'pH dịu nhẹ, không chất ăn mòn', chemNote: 'Dễ gây khô rát da tay' },
-              { label: 'Phân hủy sinh học thân thiện nguồn nước', bio: 98, chem: 25, bioNote: '100% gốc thực vật dễ phân hủy', chemNote: 'Tồn dư hóa chất tổng hợp' },
-              { label: 'Mùi hương dễ chịu trong phòng kín', bio: 94, chem: 30, bioNote: 'Hương tinh dầu cam, bưởi, quế', chemNote: 'Mùi clo / hương liệu nồng' },
-              { label: 'Tận dụng rác hữu cơ (Kinh tế tuần hoàn)', bio: 100, chem: 10, bioNote: 'Tái sinh từ vỏ quả bỏ đi', chemNote: 'Phát thải từ hóa dầu' }
-            ]
-              .map(
-                (row) => `
-              <div class="compare-row-card">
-                <div class="compare-row-title">${row.label}</div>
-                <div class="compare-bar-item">
-                  <div class="compare-bar-label">
-                    <span class="compare-ok"><i class="ph-duotone ph-check-circle pv-duotone"></i> PEELVERSE</span>
-                    <small>${row.bioNote}</small>
-                  </div>
-                  <div class="compare-track"><div class="compare-fill bio" style="width:${row.bio}%;"></div></div>
-                </div>
-                <div class="compare-bar-item">
-                  <div class="compare-bar-label">
-                    <span class="compare-no"><i class="ph-duotone ph-x-circle pv-duotone"></i> Hóa chất mạnh</span>
-                    <small>${row.chemNote}</small>
-                  </div>
-                  <div class="compare-track"><div class="compare-fill chem" style="width:${row.chem}%;"></div></div>
-                </div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        </article>`
-            : ''
-        }
-      </section>
-
-      <!-- Interactive Scientific Keyword Glossary Badges -->
-      <section class="glossary-section">
-        <div class="section-head" style="margin-bottom:12px;">
-          <h2 class="inline-icon-heading">${PVIcon('lightbulb', 20)} <span>Từ khóa khoa học tương tác</span></h2>
-          <span style="font-size:0.8rem;color:var(--text-muted);">Chạm hoặc hover vào từng từ khóa để xem giải thích</span>
-        </div>
-        <div class="glossary-badges">
-          ${glossaryTerms
-            .map(
-              (g, idx) => `
-            <button type="button" class="glossary-badge ${idx === 0 ? 'active' : ''}" data-glossary="${idx}">
-              <strong>${g.term}</strong>
-              <span>${g.formula}</span>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-        <div id="glossaryPopover" class="glossary-popover">
-          <div class="glossary-pop-title">${glossaryTerms[0].term} <span class="glossary-pop-formula">${glossaryTerms[0].formula}</span></div>
-          <p>${glossaryTerms[0].desc}</p>
-        </div>
-      </section>
-
-      <!-- 7 Detailed Science Lessons Grid -->
-      <div class="section-head" style="margin-top:26px;">
-        <h2 class="inline-icon-heading">${PVIcon('book-open', 20)} <span>Thư viện bài học chi tiết (${filteredTopics.length})</span></h2>
-      </div>
-      <section class="science-grid">
-        ${filteredTopics
-          .map(
-            (topic) => `
-            <article class="science-card" data-topic="${topic.id}">
-              <span class="bento-mini-cat">${topic.category || 'Khoa học'}</span>
-              <h3>${topic.title}</h3>
-              <p style="font-weight:600;color:var(--green-mid);font-size:0.84rem;flex:0;">${topic.subtitle}</p>
-              <p>${topic.summary}</p>
-              <div class="science-card-foot">
-                <span>Đọc chi tiết</span>
-                <span>→</span>
-              </div>
-            </article>
-          `
-          )
-          .join('')}
-      </section>
-
-      <!-- Flashcards: "Bạn có biết?" -->
-      <section class="flashcards-section">
-        <div class="section-head" style="margin-bottom:14px;">
-          <h2 class="inline-icon-heading">${PVIcon('sparkles', 20)} <span>Bạn có biết?</span></h2>
-        </div>
-        <div class="flashcards-grid">
-          ${flashcards
-            .map(
-              (fc, i) => `
-            <div class="flip-card" role="button" tabindex="0" aria-pressed="false" data-flip="${i}">
-              <div class="flip-card-inner">
-                <div class="flip-card-front" style="--fc-accent:${fc.accent};">
-                  <span class="flip-tag" style="color:${fc.accent};">${fc.frontTag}</span>
-                  <div class="flip-icon" style="color:${fc.accent};">
-                    <i class="ph-duotone ${fc.icon} pv-duotone" style="font-size:32px;"></i>
-                  </div>
-                  <h4>${fc.question}</h4>
-                  <span class="flip-hint">Chạm để xem đáp án ↻</span>
-                </div>
-                <div class="flip-card-back" style="--fc-accent:${fc.accent};">
-                  <span class="flip-tag" style="background:rgba(255,255,255,0.22);color:#FFFFFF;">Sự thật khoa học</span>
-                  <p>${fc.answer}</p>
-                  <span class="flip-hint" style="color:rgba(255,255,255,0.85);">Chạm để lật lại ↺</span>
-                </div>
-              </div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      </section>
-    `;
-
-    // Lightbox for D-Limonene mechanism diagram
-    const diagramTrigger = view.querySelector('#dLimoneneDiagramTrigger');
-    if (diagramTrigger) {
-      const openLightbox = () => {
-        let lb = document.getElementById('pvDiagramLightbox');
-        if (!lb) {
-          lb = document.createElement('div');
-          lb.id = 'pvDiagramLightbox';
-          lb.className = 'pv-lightbox-overlay';
-          lb.innerHTML = `
-            <button type="button" class="pv-lightbox-close" aria-label="Đóng ảnh phóng to">×</button>
-            <div class="pv-lightbox-content">
-              <img src="assets/images/co-che-d-limonene.jpg" alt="Sơ đồ 3 bước cơ chế D-Limonene phá vỡ và làm sạch dầu mỡ" />
-            </div>
-          `;
-          document.body.appendChild(lb);
-          lb.addEventListener('click', (e) => {
-            if (e.target === lb || e.target.closest('.pv-lightbox-close')) {
-              lb.classList.remove('open');
-            }
-          });
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && lb.classList.contains('open')) lb.classList.remove('open');
-          });
-        }
-        lb.classList.add('open');
-      };
-      diagramTrigger.addEventListener('click', openLightbox);
-      diagramTrigger.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openLightbox();
-        }
-      });
-    }
-
-    // Topic filters
-    view.querySelectorAll('[data-sci-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        scienceFilter = btn.dataset.sciFilter;
-        renderScience(view);
-      });
-    });
-
-    // Glossary hover & click
-    const glossaryPopover = view.querySelector('#glossaryPopover');
-    const showGlossary = (idx) => {
-      const g = glossaryTerms[idx];
-      if (!g || !glossaryPopover) return;
-      view.querySelectorAll('.glossary-badge').forEach((b, i) => b.classList.toggle('active', i === idx));
-      glossaryPopover.innerHTML = `
-        <div class="glossary-pop-title">${g.term} <span class="glossary-pop-formula">${g.formula}</span></div>
-        <p>${g.desc}</p>
-      `;
-    };
-    view.querySelectorAll('.glossary-badge').forEach((btn) => {
-      const idx = Number(btn.dataset.glossary);
-      btn.addEventListener('click', () => showGlossary(idx));
-      btn.addEventListener('mouseenter', () => {
-        if (window.matchMedia('(hover: hover)').matches) showGlossary(idx);
-      });
-    });
-
-    // 7 detailed science cards
-    view.querySelectorAll('.science-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        navigate('science-detail', card.dataset.topic);
-      });
-    });
-
-    // 3D Flip flashcards
-    view.querySelectorAll('.flip-card').forEach((card) => {
-      const toggleFlip = () => {
-        const flipped = card.classList.toggle('flipped');
-        card.setAttribute('aria-pressed', String(flipped));
-      };
-      card.addEventListener('click', toggleFlip);
+    view.querySelectorAll('.home-hl-card').forEach((card) => {
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggleFlip();
+          navigate(card.dataset.nav, card.dataset.navParam || null);
         }
       });
     });
   }
 
-  function renderScienceDetail(view, id) {
-    const topic = DATA.scienceTopics.find((t) => t.id === id);
-    if (!topic) return navigate('science');
+  // ===== 02. VỀ PEELVERSE (REPLACES SHOP — IMAGE LEFT, STORY RIGHT) =====
+  function renderAbout(view) {
+    const diningImg = (DATA.media && DATA.media.aboutDiningHall) || 'assets/images/about-dining-hall.jpg';
 
     view.innerHTML = `
-      ${renderBreadcrumb([
-        { label: 'Trang chủ', route: 'home' },
-        { label: 'Kiến thức khoa học', route: 'science' },
-        { label: topic.title }
-      ])}
+      <section class="page-hero-header">
+        <div>
+          <span class="eyebrow-tag">VỀ PEELVERSE • Ý TƯỞNG &amp; GIÁ TRỊ CỘNG ĐỒNG</span>
+          <h1 class="page-title" style="margin-top:6px;">Về PEELVERSE</h1>
+          <p style="color:var(--text-muted);font-size:0.95rem;margin-top:6px;max-width:680px;">
+            Khởi nguồn từ những bữa ăn gắn kết tại môi trường học đường nội trú và khát vọng biến vỏ trái cây bỏ đi thành giải pháp xanh cho cộng đồng.
+          </p>
+        </div>
+      </section>
 
-      <article class="info-box" style="padding:30px;border-radius:var(--radius-lg);">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+      <!-- Left Image, Right Story Layout (theo yêu cầu PDF trang 4) -->
+      <section class="about-split-card">
+        <figure class="about-split-media">
+          <div class="about-split-frame" id="aboutDiningZoom" role="button" tabindex="0" aria-label="Phóng to hình ảnh nhà ăn nội trú">
+            <img src="${diningImg}" alt="Không gian giờ ăn học đường nội trú — nơi khởi nguồn ý tưởng PEELVERSE" />
+          </div>
+          <figcaption class="editorial-caption">FIG. 02 — GIỜ ĂN HỌC ĐƯỜNG NỘI TRÚ • NƠI KHỞI NGUỒN Ý TƯỞNG PEELVERSE</figcaption>
+        </figure>
+
+        <div class="about-split-content">
+          <span class="eyebrow-tag">CÂU CHUYỆN KHỞI NGUỒN</span>
+          <h2 class="serif-heading" style="font-size:clamp(1.55rem,2.6vw,2.1rem);margin:8px 0 16px;">
+            Từ những điều quen thuộc đến giải pháp vì môi trường
+          </h2>
+          <p>
+            <strong>PEELVERSE</strong> được hình thành từ những trải nghiệm thực tế trong môi trường học đường nội trú của chúng tôi. Tại đây, chúng tôi cùng nhau học tập, sinh hoạt và chia sẻ những khoảnh khắc thường ngày. Trong đó, giờ ăn không chỉ là thời gian nghỉ ngơi mà còn là khoảng thời gian mọi người có thể thoải mái trò chuyện, gắn kết và chia sẻ niềm vui cùng nhau.
+          </p>
+          <p>
+            Tuy nhiên, qua quá trình sinh hoạt, <strong>chúng tôi nhận thấy bàn ăn thường xuất hiện những mùi khó chịu, ảnh hưởng đến trải nghiệm của mọi người.</strong> Bên cạnh đó, <strong>một lượng lớn vỏ trái cây, đặc biệt là vỏ cam, quýt sau mỗi bữa ăn thường bị bỏ đi.</strong> Nếu không được xử lý kịp thời, những loại rác hữu cơ này có thể <u>phân hủy, phát sinh mùi hôi</u> và <u>gây ảnh hưởng đến môi trường xung quanh.</u>
+          </p>
+          <p class="about-question-box">
+            Từ những quan sát gần gũi ấy, chúng tôi bắt đầu đặt ra câu hỏi: <strong>Liệu những thứ tưởng chừng như bỏ đi có thể trở thành một giải pháp hữu ích cho chính vấn đề chúng ta đang gặp phải?</strong> Đó cũng chính là nguồn cảm hứng để PEELVERSE ra đời – một dự án hướng đến việc tận dụng vỏ trái cây để nghiên cứu, phát triển sản phẩm hỗ trợ làm sạch bề mặt bàn ăn, đồng thời <strong>góp phần giảm thiểu rác thải hữu cơ</strong> và <strong>lan tỏa ý thức bảo vệ môi trường từ những hành động nhỏ trong cuộc sống hằng ngày.</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- Community Values Grid -->
+      <section class="about-values-section">
+        <div class="section-head" style="margin-bottom:16px;">
           <div>
-            <h1 style="font-size:1.8rem;">${topic.title}</h1>
-            <p style="color:var(--green-mid);font-weight:600;">${topic.subtitle}</p>
+            <span class="eyebrow-tag">GIÁ TRỊ CỘNG ĐỒNG</span>
+            <h2 class="serif-heading" style="font-size:1.65rem;margin-top:4px;">Ý nghĩa mà PEELVERSE hướng tới</h2>
           </div>
         </div>
-
-        <div style="display:flex;flex-direction:column;gap:14px;font-size:0.97rem;color:var(--text-main);">
-          ${topic.content.map((p) => `<p>${p}</p>`).join('')}
+        <div class="about-values-grid">
+          <article class="about-value-card">
+            <div class="about-value-icon">${PVIcon('recycle', 24)}</div>
+            <h3>Giảm thiểu rác thải hữu cơ</h3>
+            <p>Thu gom và tái sinh lượng vỏ cam, quýt, chanh bỏ đi sau mỗi bữa ăn thành nguyên liệu hữu ích thay vì bị lãng phí.</p>
+          </article>
+          <article class="about-value-card">
+            <div class="about-value-icon">${PVIcon('sparkles', 24)}</div>
+            <h3>Hỗ trợ làm sạch bàn ăn dịu nhẹ</h3>
+            <p>Mang lại dung dịch lau bề mặt bàn ăn thơm tự nhiên, giúp khử mùi khó chịu và nâng cao trải nghiệm bữa ăn tập thể.</p>
+          </article>
+          <article class="about-value-card">
+            <div class="about-value-icon">${PVIcon('sprout', 24)}</div>
+            <h3>Lan tỏa ý thức sống xanh</h3>
+            <p>Khơi gợi tư duy khoa học thực tiễn và thói quen bảo vệ môi trường bắt đầu từ những hành động nhỏ mỗi ngày.</p>
+          </article>
         </div>
+      </section>
 
-        ${topic.hasPhWidget ? renderPhWidgetHtml() : ''}
-
-        <div style="margin-top:20px;background:var(--bg-sage-soft);padding:16px 20px;border-radius:14px;border-left:4px solid var(--green-accent);">
-          <strong>Ghi nhớ cốt lõi:</strong> ${topic.keyTakeaway}
-        </div>
-      </article>
-    `;
-
-    bindNavTriggers(view);
-
-    if (topic.hasPhWidget) {
-      bindPhWidget(view);
-    }
-  }
-
-  function renderPhWidgetHtml() {
-    return `
-      <div class="ph-widget">
-        <h4> Tương tác: Kéo thanh thang đo pH (0 – 14)</h4>
-        <div class="ph-bar"></div>
-        <input type="range" id="phSlider" class="ph-slider" min="0" max="14" step="0.5" value="3.5" />
-        <div class="ph-readout" id="phReadout"></div>
+      <div class="about-bottom-cta">
+        <button type="button" class="btn btn-primary" data-nav="science">Khám phá Kiến thức khoa học →</button>
+        <button type="button" class="btn btn-secondary" data-nav="process">Xem Quy trình làm</button>
+        <button type="button" class="btn btn-secondary" data-nav="feedback">Gửi đánh giá sản phẩm</button>
       </div>
     `;
-  }
 
-  function bindPhWidget(view) {
-    const slider = view.querySelector('#phSlider');
-    const readout = view.querySelector('#phReadout');
-    const describePh = (val) => {
-      if (val <= 2) return { type: 'Axit mạnh', sample: 'Axit đậm đặc / Axit pin' };
-      if (val <= 3.5) return { type: 'Axit nhẹ', sample: 'Giấm trắng (~2.5–3.0) — nguyên liệu PEELVERSE' };
-      if (val <= 5.5) return { type: 'Axit dịu nhẹ', sample: 'Dung dịch PEELVERSE sau pha loãng (~3.5–4.5)' };
-      if (val < 7) return { type: 'Axit rất nhẹ', sample: 'Nước mưa, sữa tươi' };
-      if (val === 7) return { type: 'Trung tính', sample: 'Nước tinh khiết (H₂O)' };
-      if (val <= 9.5) return { type: 'Bazơ (kiềm) nhẹ', sample: 'Dung dịch baking soda' };
-      return { type: 'Bazơ mạnh', sample: 'Xà phòng đặc, nước tẩy công nghiệp' };
-    };
-    const update = () => {
-      const v = Number(slider.value);
-      const info = describePh(v);
-      readout.innerHTML = `
-        <div><strong>pH = ${v.toFixed(1)}</strong> — <span style="color:var(--green-mid);font-weight:700;">${info.type}</span></div>
-        <div style="font-size:0.86rem;color:var(--text-muted);">Ví dụ: ${info.sample}</div>
-      `;
-    };
-    slider.addEventListener('input', update);
-    update();
-  }
-
-  // ===== 06. PEEL LAB — PHASER 3 COZY 2D GAME =====
-  function renderGameHub(view) {
-    view.innerHTML = `<div id="peelLabMount" class="peel-lab-mount"></div>`;
-    const mount = view.querySelector('#peelLabMount');
-    if (mount && GAMES && GAMES.mountLab) {
-      GAMES.mountLab(mount, (dayScore, bestScore) => {
-        state.clearedGames[1] = Math.max(state.clearedGames[1] || 0, bestScore);
-        addNotification(`PEEL LAB: Hoàn thành ca (+${dayScore} Xu, Kỷ lục: ${bestScore} Xu)!`);
-        saveState();
+    const zoomEl = view.querySelector('#aboutDiningZoom');
+    if (zoomEl) {
+      const open = () => openImageLightbox(diningImg, 'Không gian giờ ăn học đường nội trú PEELVERSE');
+      zoomEl.addEventListener('click', open);
+      zoomEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
       });
     }
   }
 
-  function renderGamePlay(view) {
-    renderGameHub(view);
-  }
+  // ===== 03. PHÒNG LAB — KIẾN THỨC KHOA HỌC TƯƠNG TÁC (PDF TRANG 4–6) =====
+  function renderScience(view) {
+    const items = DATA.scienceIngredients || [];
+    const visualImg = (DATA.media && DATA.media.scienceHubVisual) || 'assets/images/science-hub-visual.jpg';
+    const selected = items.find((i) => i.id === activeScienceIngredientId) || items[0];
 
-  // ===== 07. CREATOR STUDIO ROUTE =====
-  function renderCreatorRoute(view) {
-    const auth = window.PEELVERSE_AUTH;
-    const user = auth && auth.getUser ? auth.getUser() : null;
-    const profile = auth && auth.getProfile ? auth.getProfile() : null;
+    if (selected && !state.exploredScienceIds.includes(selected.id)) {
+      state.exploredScienceIds.push(selected.id);
+      saveState();
+    }
+
+    const exploredCount = state.exploredScienceIds.length;
+
     view.innerHTML = `
-      ${renderBreadcrumb([{ label: 'Trang chủ', route: 'home' }, { label: 'Kênh Nhà sáng tạo' }])}
-      <div id="creatorStudioMount"></div>
-    `;
-    const mount = view.querySelector('#creatorStudioMount');
-    if (window.PEELVERSE_CREATOR) {
-      window.PEELVERSE_CREATOR.renderCreatorStudio(mount, {
-        user,
-        profile,
-        onProductsChanged: () => {
-          communityLoaded = false;
-          refreshCommunityProducts(true);
-        }
-      });
-    }
-  }
-
-  function openProductQuickView(productId) {
-    const p = getAllShopProducts().find((item) => item.id === productId);
-    const overlay = document.getElementById('productQuickViewOverlay');
-    const body = document.getElementById('productQuickViewBody');
-    if (!p || !overlay || !body) return;
-
-    const isCreatorProd = p.source === 'creator';
-    const outOfStock = isCreatorProd && Number(p.stock) <= 0;
-    const shortVol = String((p.specs && p.specs.volume) || '').replace(/^Dung tích:\s*/i, '').trim();
-    const shortPeel = String((p.specs && p.specs.peel) || '').trim();
-    const benefit = String((p.specs && p.specs.benefit) || '').trim();
-
-    body.innerHTML = `
-      <div class="qv-media">
-        <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='assets/images/prod-table-spray.jpg';" />
-      </div>
-      <div class="qv-details">
-        <span class="eyebrow-tag">${p.category}${shortVol ? `• ${shortVol}`: ''}</span>
-        <h2 id="qvTitle" class="serif-heading" style="font-size:1.85rem;margin:8px 0 10px;line-height:1.18;">${p.name}</h2>
-        <div class="qv-price">${formatVND(p.price)}</div>
-        ${
-          isCreatorProd
-            ? `<div class="qv-creator-row">Gian hàng: <strong>${p.shopName}</strong> • Đã kiểm duyệt AI ✓</div>`
-            : `<div class="qv-creator-row">Chính hãng PEELVERSE • Công thức thực vật</div>`
-        }
-        <p class="qv-desc">${p.desc}</p>
-        <div class="qv-meta-list">
-          ${shortPeel ? `<div><span>Thành phần vỏ quả</span><strong>${shortPeel}</strong></div>`: ''}
-          ${benefit ? `<div><span>Đặc tính an toàn</span><strong>${benefit}</strong></div>`: ''}
+      <section class="page-hero-header sci-lab-header">
+        <div>
+          <span class="eyebrow-tag">PHÒNG LAB • KIẾN THỨC KHOA HỌC</span>
+          <h1 class="page-title" style="margin-top:6px;">Kiến thức khoa học các thành phần</h1>
+          <p style="color:var(--text-muted);font-size:0.95rem;margin-top:6px;max-width:680px;">
+            Nhấn trực tiếp vào từng hình ảnh thành phần xung quanh chai <strong>HOPE MVP</strong> hoặc chọn thẻ bên dưới để khám phá các hợp chất hóa học và tác dụng của từng nguyên liệu.
+          </p>
         </div>
-        <button type="button" id="qvAddToCartBtn" class="btn btn-primary" style="width:100%;margin-top:18px;" ${outOfStock ? 'disabled' : ''}>
-          ${outOfStock ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
-        </button>
+        <div class="sci-progress-pill" aria-live="polite">
+          <span>Đã khám phá</span>
+          <strong>${exploredCount}/${items.length} thành phần</strong>
+        </div>
+      </section>
+
+      <!-- Interactive Ingredient Visual Explorer -->
+      <section class="sci-explorer-grid">
+        <!-- Left: Interactive Hotspot Image Map -->
+        <div class="sci-visual-card">
+          <div class="sci-visual-stage" aria-label="Bản đồ tương tác 6 thành phần của PEELVERSE">
+            <img src="${visualImg}" alt="Minh họa chai dung dịch PEELVERSE cùng 6 thành phần: Vỏ cam, Vỏ chanh, Vỏ quýt, Giấm trắng, Nước và Quế" class="sci-visual-img" />
+            ${items
+              .map((ing) => {
+                const isActive = ing.id === selected.id;
+                const isExplored = state.exploredScienceIds.includes(ing.id);
+                return `
+                <button
+                  type="button"
+                  class="sci-hotspot ${isActive ? 'is-active' : ''} ${isExplored ? 'is-explored' : ''}"
+                  style="left:${ing.hotspot.x}%;top:${ing.hotspot.y}%;--hs-accent:${ing.accent};"
+                  data-select-ing="${ing.id}"
+                  aria-pressed="${isActive}"
+                  aria-label="Xem hợp chất và tác dụng của ${ing.name}"
+                >
+                  <span class="sci-hotspot-ring" aria-hidden="true"></span>
+                  <span class="sci-hotspot-tag">${ing.emoji} ${ing.name}</span>
+                </button>
+              `;
+              })
+              .join('')}
+          </div>
+          <p class="sci-visual-hint">Chạm vào từng vòng tròn thành phần trên hình để xem hợp chất &amp; tác dụng chi tiết</p>
+        </div>
+
+        <!-- Right: Dynamic Compound & Effect Panel -->
+        <aside class="sci-detail-panel" id="sciDetailPanel" aria-live="polite">
+          ${renderScienceDetailCardHtml(selected)}
+        </aside>
+      </section>
+
+      <!-- 6 Clickable Ingredient Image Cards -->
+      <section class="sci-cards-section">
+        <div class="section-head" style="margin-bottom:14px;">
+          <h2 class="serif-heading" style="font-size:1.5rem;">Chọn nhanh từng thành phần</h2>
+          <span style="font-size:0.84rem;color:var(--text-muted);">Ấn vào ảnh thành phần để hiển thị hợp chất bên trong</span>
+        </div>
+        <div class="sci-cards-grid">
+          ${items
+            .map((ing) => {
+              const isActive = ing.id === selected.id;
+              const isExplored = state.exploredScienceIds.includes(ing.id);
+              return `
+              <button
+                type="button"
+                class="sci-ing-card ${isActive ? 'is-active' : ''}"
+                data-select-ing="${ing.id}"
+                aria-pressed="${isActive}"
+              >
+                <div class="sci-ing-thumb">
+                  <img src="${ing.image}" alt="${ing.name}" loading="lazy" />
+                  <span class="sci-ing-emoji" aria-hidden="true">${ing.emoji}</span>
+                  ${isExplored ? '<span class="sci-ing-check" title="Đã khám phá">✓</span>' : ''}
+                </div>
+                <div class="sci-ing-meta">
+                  <strong>${ing.name}</strong>
+                  <span>${ing.compounds.map((c) => c.name).join(' • ')}</span>
+                </div>
+              </button>
+            `;
+            })
+            .join('')}
+        </div>
+      </section>
+
+      <!-- Complete Scientific Reference Table (PDF Trang 5–6) -->
+      <section class="sci-table-section">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <span class="eyebrow-tag">BẢNG TỔNG HỢP KHOA HỌC</span>
+            <h2 class="serif-heading" style="font-size:1.5rem;margin-top:4px;">Hợp chất &amp; Tác dụng của từng thành phần</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="game" data-nav-param="waste">Thử sức Trắc nghiệm →</button>
+        </div>
+        <div class="sci-table-wrap">
+          <table class="sci-table">
+            <thead>
+              <tr>
+                <th>Tên thành phần</th>
+                <th>Hợp chất có trong thành phần</th>
+                <th>Tác dụng</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items
+                .map((ing) =>
+                  ing.compounds
+                    .map(
+                      (c, idx) => `
+                  <tr class="${ing.id === selected.id ? 'is-row-active' : ''}" data-select-ing="${ing.id}">
+                    ${
+                      idx === 0
+                        ? `<td rowspan="${ing.compounds.length}" class="sci-td-name">
+                            <span class="sci-td-badge">${ing.emoji} ${ing.name}</span>
+                          </td>`
+                        : ''
+                    }
+                    <td class="sci-td-compound"><strong>${c.name}</strong></td>
+                    <td>${c.effect}</td>
+                  </tr>
+                `
+                    )
+                    .join('')
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+
+    view.querySelectorAll('[data-select-ing]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const nextId = el.dataset.selectIng;
+        if (!nextId) return;
+        activeScienceIngredientId = nextId;
+        if (!state.exploredScienceIds.includes(nextId)) {
+          state.exploredScienceIds.push(nextId);
+          saveState();
+          if (state.exploredScienceIds.length === items.length) {
+            showToast('Tuyệt vời! Bạn đã khám phá trọn bộ 6/6 thành phần khoa học PEELVERSE!');
+            triggerEcoConfetti();
+          }
+        }
+        renderScience(view);
+        bindNavTriggers(view);
+        const panel = view.querySelector('#sciDetailPanel');
+        if (panel && window.innerWidth <= 920) {
+          panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      });
+    });
+  }
+
+  function renderScienceDetailCardHtml(ing) {
+    if (!ing) return '';
+    return `
+      <div class="sci-detail-top">
+        <div class="sci-detail-thumb">
+          <img src="${ing.image}" alt="${ing.name}" />
+        </div>
+        <div>
+          <span class="sci-detail-cat" style="background:${ing.accentSoft};color:${ing.accent};">${ing.category}</span>
+          <h2 class="sci-detail-title">${ing.emoji} ${ing.name}</h2>
+          <p class="sci-detail-role">${ing.shortRole}</p>
+        </div>
+      </div>
+
+      <div class="sci-compounds-wrap">
+        <div class="sci-compounds-heading">Hợp chất có trong ${ing.name} &amp; Tác dụng</div>
+        <div class="sci-compounds-list">
+          ${ing.compounds
+            .map(
+              (c) => `
+            <div class="sci-compound-item">
+              <div class="sci-compound-head">
+                <strong class="sci-compound-name">${c.name}</strong>
+                <span class="sci-compound-formula">${c.formula}</span>
+              </div>
+              <p class="sci-compound-effect">${c.effect}</p>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="sci-detail-foot">
+        <button type="button" class="btn btn-primary btn-sm" data-nav="process">Xem cách ứng dụng trong Quy trình →</button>
+      </div>
+    `;
+  }
+
+  // ===== 04. QUY TRÌNH LÀM (DEDICATED PAGE — PDF TRANG 6–12) =====
+  function renderProcess(view) {
+    const steps = DATA.processSteps || [];
+
+    view.innerHTML = `
+      <section class="page-hero-header">
+        <div>
+          <span class="eyebrow-tag">QUY TRÌNH SẢN XUẤT PEELVERSE</span>
+          <h1 class="page-title" style="margin-top:6px;">Quy trình làm dung dịch PEELVERSE</h1>
+          <p style="color:var(--text-muted);font-size:0.95rem;margin-top:6px;max-width:720px;">
+            Hướng dẫn chi tiết từng bước thực hiện kèm hình ảnh thực tế tại bếp và phòng thí nghiệm: từ sơ chế, xào vỏ cam, làm ấm giấm – nước, ngâm chiết với quế, lọc hỗn hợp đến đóng chai hoàn thiện mẫu thử.
+          </p>
+        </div>
+      </section>
+
+      <!-- Step Quick-Jump Strip -->
+      <div class="process-jump-strip" aria-label="Chuyển nhanh tới từng bước">
+        ${steps
+          .map(
+            (s) => `
+          <button type="button" class="process-jump-pill" data-jump-step="${s.step}">
+            <span>B${s.step}</span> ${s.title}
+          </button>
+        `
+          )
+          .join('')}
+      </div>
+
+      <!-- Process Step Cards -->
+      <section class="process-grid">
+        ${steps
+          .map(
+            (s) => `
+          <article class="process-step-card" data-step-card="${s.step}">
+            <div class="process-step-media" data-zoom-src="${s.image}" data-zoom-alt="Bước ${s.step}: ${s.title}" role="button" tabindex="0" aria-label="Phóng to ảnh Bước ${s.step}">
+              <img src="${s.image}" alt="Bước ${s.step}: ${s.title}" loading="lazy" />
+              <span class="process-step-num">BƯỚC ${s.step}</span>
+              <span class="process-zoom-hint">Phóng to ⤢</span>
+            </div>
+            <div class="process-step-body">
+              <h2 class="process-step-title">Bước ${s.step}. ${s.title}</h2>
+              <ul class="process-bullet-list">
+                ${s.bullets.map((b) => `<li>${b}</li>`).join('')}
+              </ul>
+              <div class="process-purpose-box">
+                <strong>Mục đích:</strong> ${s.purpose}
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join('')}
+      </section>
+
+      <div class="about-bottom-cta" style="margin-top:28px;">
+        <button type="button" class="btn btn-primary" data-nav="game" data-nav-param="roleplay">Thực hành pha chế trong Trò chơi nhập vai →</button>
+        <button type="button" class="btn btn-secondary" data-nav="science">Xem lại Kiến thức khoa học</button>
       </div>
     `;
 
-    const addBtn = body.querySelector('#qvAddToCartBtn');
-    if (addBtn && !outOfStock) {
-      addBtn.addEventListener('click', () => {
-        addToCart(p.id);
-        closeProductQuickView();
-        if (currentRoute === 'shop') render();
+    view.querySelectorAll('[data-jump-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        focusElementWithPulse(`[data-step-card="${btn.dataset.jumpStep}"]`);
       });
-    }
-
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeProductQuickView() {
-    const overlay = document.getElementById('productQuickViewOverlay');
-    if (!overlay) return;
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
-  }
-
-  function renderShop(view) {
-    const categories = [
-      { key: 'Tất cả', label: 'Tất cả' },
-      { key: 'Lau bề mặt & Bếp', label: 'Lau bề mặt' },
-      { key: 'Rửa chén & Lau sàn', label: 'Rửa chén & Sàn' },
-      { key: 'Xịt thơm & Khử mùi', label: 'Xịt thơm' },
-      { key: 'Combo tiết kiệm', label: 'Combo' },
-      { key: 'Thủ công từ vỏ quả', label: 'Thủ công' }
-    ];
-
-    const allProducts = getAllShopProducts();
-    let list = allProducts.filter((p) => {
-      const matchSource =
-        shopSourceFilter === 'Tất cả'
-          ? true
-          : shopSourceFilter === 'Chính hãng PEELVERSE'
-          ? p.source === 'official'
-          : p.source === 'creator';
-      const matchCat = shopCategory === 'Tất cả' ? true : p.category === shopCategory;
-      let matchPrice = true;
-      if (shopPriceRange === 'under60') matchPrice = p.price < 60000;
-      else if (shopPriceRange === '60to120') matchPrice = p.price >= 60000 && p.price <= 120000;
-      else if (shopPriceRange === 'over120') matchPrice = p.price > 120000;
-      return matchSource && matchCat && matchPrice;
     });
 
-    if (shopSort === 'rating-desc') {
-      list = [...list].sort(
-        (a, b) => Number(b.rating ?? 4.8) - Number(a.rating ?? 4.8) || Number(b.review_count ?? 0) - Number(a.review_count ?? 0)
-      );
-    } else if (shopSort === 'price-asc') {
-      list = [...list].sort((a, b) => a.price - b.price);
-    } else if (shopSort === 'price-desc') {
-      list = [...list].sort((a, b) => b.price - a.price);
-    } else if (shopSort === 'newest') {
-      list = [...list].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    }
+    view.querySelectorAll('[data-zoom-src]').forEach((el) => {
+      const open = () => openImageLightbox(el.dataset.zoomSrc, el.dataset.zoomAlt);
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
 
+  // ===== 05. TRÒ CHƠI (2 GAMES: BABYBUS ROLEPLAY + 3-LEVEL WASTE SORTING & QUIZ) =====
+  function renderGameHub(view) {
     view.innerHTML = `
-      <!-- Compact Anti-Box Editorial Header + Liquid Gooey Tabs -->
-      <section class="editorial-page-header">
-        <div class="editorial-page-header-left">
-          <h1 class="editorial-h1">Cửa hàng</h1>
-          <p class="editorial-sub">Dung dịch lau rửa, nước rửa chén enzyme và xịt khử mùi từ vỏ trái cây.</p>
+      <section class="game-hub-header">
+        <div>
+          <span class="eyebrow-tag">KHU VỰC TRÒ CHƠI TƯƠNG TÁC</span>
+          <h1 class="page-title" style="margin-top:6px;">Trò chơi PEELVERSE</h1>
+          <p style="color:var(--text-muted);font-size:0.93rem;margin-top:4px;">
+            Trải nghiệm 2 trò chơi hấp dẫn: tự tay pha chế dung dịch vỏ cam 5 bước kiểu nhập vai BabyBus và thử thách phân loại rác + trắc nghiệm khoa học 3 cấp độ!
+          </p>
         </div>
-        <div class="pv-ltabs pv-ltabs--shop" data-ltabs-id="shop">
+
+        <div class="pv-ltabs pv-ltabs--game" data-ltabs-id="gameswitch">
           <div class="pv-ltabs__strip" aria-hidden="true"></div>
           <div class="pv-ltabs__surface" aria-hidden="true">
             <div class="pv-ltabs__gooLayer">
@@ -1791,220 +784,379 @@
             </div>
             <div class="pv-ltabs__indicator"></div>
           </div>
-          <div class="pv-ltabs__nav" role="tablist" aria-label="Chế độ xem Cửa hàng">
-            <button type="button" class="pv-ltabs__btn ${shopViewTab === 'catalog' ? 'active' : ''}" data-shop-tab="catalog" role="tab" aria-selected="${shopViewTab === 'catalog'}">
-              <span>Cửa hàng sinh học</span>
+          <div class="pv-ltabs__nav" role="tablist" aria-label="Chọn trò chơi PEELVERSE">
+            <button type="button" class="pv-ltabs__btn ${activeGameMode === 'roleplay' ? 'active' : ''}" data-game-mode="roleplay" role="tab" aria-selected="${activeGameMode === 'roleplay'}">
+              <span>🧪 Nhập vai Pha chế (5 bước)</span>
             </button>
-            <button type="button" class="pv-ltabs__btn ${shopViewTab === 'orders' ? 'active' : ''}" data-shop-tab="orders" role="tab" aria-selected="${shopViewTab === 'orders'}">
-              <span>Đơn hàng của tôi</span>
+            <button type="button" class="pv-ltabs__btn ${activeGameMode === 'waste' ? 'active' : ''}" data-game-mode="waste" role="tab" aria-selected="${activeGameMode === 'waste'}">
+              <span>♻️ Phân loại rác (3 cấp độ)</span>
             </button>
           </div>
         </div>
       </section>
 
-      <div class="pv-tab-panel">
-      ${
-        shopViewTab === 'orders'
-          ? `<div id="buyerOrdersMount" style="margin-top:20px;"></div>`
-          : `
-      <!-- Single Unified Hairline Filter Bar -->
-      <div class="unified-filter-bar">
-        <div class="filter-text-links" role="tablist" aria-label="Danh mục sản phẩm">
-          ${categories
-            .map(
-              (cat) => `
-            <button type="button" class="filter-text-link ${shopCategory === cat.key ? 'active' : ''}" data-shop-cat="${cat.key}">
-              ${cat.label}
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-
-        <div class="unified-selects">
-          <select id="shopSourceSelect" class="inline-ghost-select" aria-label="Nguồn sản phẩm">
-            <option value="Tất cả" ${shopSourceFilter === 'Tất cả' ? 'selected' : ''}>Nguồn: Tất cả</option>
-            <option value="Chính hãng PEELVERSE" ${shopSourceFilter === 'Chính hãng PEELVERSE' ? 'selected' : ''}>PEELVERSE</option>
-            <option value="Cộng đồng Nhà sáng tạo" ${shopSourceFilter === 'Cộng đồng Nhà sáng tạo' ? 'selected' : ''}>Nhà sáng tạo</option>
-          </select>
-
-          <select id="shopPriceFilter" class="inline-ghost-select" aria-label="Lọc theo mức giá">
-            <option value="all" ${shopPriceRange === 'all' ? 'selected' : ''}>Giá: Tất cả</option>
-            <option value="under60" ${shopPriceRange === 'under60' ? 'selected' : ''}>Dưới 60.000đ</option>
-            <option value="60to120" ${shopPriceRange === '60to120' ? 'selected' : ''}>60.000đ – 120.000đ</option>
-            <option value="over120" ${shopPriceRange === 'over120' ? 'selected' : ''}>Trên 120.000đ</option>
-          </select>
-
-          <select id="shopSortSelect" class="inline-ghost-select" aria-label="Sắp xếp sản phẩm">
-            <option value="rating-desc" ${shopSort === 'rating-desc' ? 'selected' : ''}>Đánh giá: Cao đến thấp</option>
-            <option value="price-asc" ${shopSort === 'price-asc' ? 'selected' : ''}>Giá: Thấp đến cao</option>
-            <option value="price-desc" ${shopSort === 'price-desc' ? 'selected' : ''}>Giá: Cao đến thấp</option>
-            <option value="newest" ${shopSort === 'newest' ? 'selected' : ''}>Mới nhất</option>
-          </select>
-        </div>
-      </div>
-
-      ${
-        !communityLoaded && communityLoading && window.PEELVERSE_CREATOR
-          ? window.PEELVERSE_CREATOR.renderSkeletonCards(3)
-          : allProducts.length === 0
-          ? `
-          <section class="shop-empty-state" aria-label="Cửa hàng đang trống">
-            <div class="shop-empty-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 7h12l-1 13H7L6 7Z"/>
-                <path d="M9 7V6a3 3 0 0 1 6 0v1"/>
-                <path d="M12 11v4"/>
-                <path d="M10 13h4"/>
-              </svg>
-            </div>
-            <h2 class="serif-heading shop-empty-title">Hiện chưa có sản phẩm nào mở bán</h2>
-            <p class="shop-empty-desc">
-              Các sản phẩm làm sạch sinh học mới sẽ sớm được cập nhật từ cộng đồng nghiên cứu và nhà sáng tạo.
-            </p>
-            <div class="shop-empty-actions">
-              <button type="button" class="btn btn-secondary" data-nav="lab">Vào Phòng Lab</button>
-            </div>
-          </section>`
-          : list.length === 0
-          ? `<div class="editorial-empty">Không có sản phẩm nào khớp bộ lọc hiện tại.</div>`
-          : `
-      <section class="lookbook-grid">
-        ${list
-          .map((p) => {
-            const inCart = cart.find((c) => c.id === p.id);
-            const isCreatorProd = p.source === 'creator';
-            const outOfStock = isCreatorProd && Number(p.stock) <= 0;
-            const shortCat =
-              p.category === 'Lau bề mặt & Bếp'
-                ? 'LAU BỀ MẶT'
-                : p.category === 'Rửa chén & Lau sàn'
-                ? 'RỬA CHÉN & SÀN'
-                : p.category === 'Xịt thơm & Khử mùi'
-                ? 'XỊT THƠM'
-                : p.category === 'Combo tiết kiệm'
-                ? 'COMBO'
-                : p.category.toUpperCase();
-            const rawVol = String((p.specs && p.specs.volume) || '').replace(/^(Dung tích|Tổng dung tích):\s*/i, '').trim();
-            const shortPeel = String((p.specs && p.specs.peel) || '').trim();
-            const ratingNum = Number(p.rating ?? 4.8).toFixed(1);
-            const cornerTag = isCreatorProd
-              ? `${p.shopName} • AI ✓`
-              : p.badge === 'Bán chạy' || p.badge === 'Tiết kiệm nhất'
-              ? p.badge
-              : '';
-
-            return `
-            <article class="lookbook-item" data-product-id="${p.id}">
-              <div class="lookbook-media" data-quickview="${p.id}" role="button" tabindex="0" aria-label="Xem nhanh ${p.name}">
-                <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/prod-table-spray.jpg';" />
-                ${cornerTag ? `<span class="lookbook-tag">${cornerTag}</span>`: ''}
-                <span class="lookbook-rating-pill" aria-label="Đánh giá ${ratingNum} sao">★ ${ratingNum}</span>
-              </div>
-              <div class="lookbook-info">
-                <div class="lookbook-meta">${shortCat}${rawVol ? ` • ${rawVol}` : ''} • ★ ${ratingNum}</div>
-                <h3 class="lookbook-title" data-quickview="${p.id}">${p.name}</h3>
-                <p class="lookbook-ing">${shortPeel || 'Chiết xuất tinh dầu vỏ trái cây tự nhiên'}</p>
-                <div class="lookbook-foot">
-                  <span class="lookbook-price">${formatVND(p.price)}</span>
-                  <button type="button" class="lookbook-add-btn ${inCart ? 'in-cart' : ''}" data-add-cart="${p.id}" ${outOfStock ? 'disabled' : ''}>
-                    ${outOfStock ? 'Hết hàng' : inCart ? `Đã thêm (${inCart.qty})` : '<span class="btn-lbl-desktop">Thêm vào giỏ</span><span class="btn-lbl-mobile">+ Thêm</span>'}
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-          })
-          .join('')}
-      </section>`
-      }`
-      }
-
-      </div>
+      <div id="peelGameMount" class="peel-game-mount"></div>
     `;
 
-    bindNavTriggers(view);
-
-    if (window.PEELVERSE_MOTION) {
-      window.PEELVERSE_MOTION.initLiquidTabs(view);
-    }
-
-    view.querySelectorAll('[data-shop-tab]').forEach((btn) => {
+    view.querySelectorAll('[data-game-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        shopViewTab = btn.dataset.shopTab;
-        renderShop(view);
+        const mode = btn.dataset.gameMode;
+        if (mode === activeGameMode) return;
+        activeGameMode = mode;
+        if (GAMES && GAMES.cleanup) GAMES.cleanup();
+        renderGameHub(view);
+        if (window.PEELVERSE_MOTION) {
+          window.PEELVERSE_MOTION.initLiquidTabs(view);
+        }
       });
     });
 
-    if (shopViewTab === 'orders') {
-      const mount = view.querySelector('#buyerOrdersMount');
-      const user = window.PEELVERSE_AUTH && window.PEELVERSE_AUTH.getUser ? window.PEELVERSE_AUTH.getUser() : null;
-      if (mount && window.PEELVERSE_CREATOR) {
-        window.PEELVERSE_CREATOR.renderBuyerOrdersPanel(mount, user);
-      }
-      return;
-    }
+    const mount = view.querySelector('#peelGameMount');
+    if (!mount || !GAMES) return;
 
-    if (!communityLoaded && !communityLoading) {
-      refreshCommunityProducts().then(() => {
-        if (currentRoute === 'shop' && shopViewTab === 'catalog') {
-          renderShop(view);
+    if (activeGameMode === 'roleplay' && GAMES.mountRoleplayGame) {
+      GAMES.mountRoleplayGame(mount, {
+        onComplete: () => {
+          state.clearedRoleplay = true;
+          saveState();
+          triggerEcoConfetti();
+          showToast('Chúc mừng! Bạn đã hoàn thành chai dung dịch PEELVERSE HOPE MVP!');
+        },
+        onSwitchToWaste: () => {
+          activeGameMode = 'waste';
+          renderGameHub(view);
+          if (window.PEELVERSE_MOTION) window.PEELVERSE_MOTION.initLiquidTabs(view);
+        }
+      });
+    } else if (activeGameMode === 'waste' && GAMES.mountWasteSortingGame) {
+      GAMES.mountWasteSortingGame(mount, {
+        onComplete: (score) => {
+          state.bestWasteScore = Math.max(state.bestWasteScore || 0, score);
+          saveState();
+          triggerEcoConfetti();
+          showToast(`Xuất sắc! Bạn đã hoàn thành cả 3 cấp độ với ${score} điểm!`);
+        },
+        onSwitchToRoleplay: () => {
+          activeGameMode = 'roleplay';
+          renderGameHub(view);
+          if (window.PEELVERSE_MOTION) window.PEELVERSE_MOTION.initLiquidTabs(view);
         }
       });
     }
-
-    view.querySelectorAll('[data-shop-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        shopCategory = btn.dataset.shopCat;
-        renderShop(view);
-      });
-    });
-
-    const sourceSelectEl = view.querySelector('#shopSourceSelect');
-    if (sourceSelectEl) {
-      sourceSelectEl.addEventListener('change', (e) => {
-        shopSourceFilter = e.target.value;
-        renderShop(view);
-      });
-    }
-
-    const priceFilterEl = view.querySelector('#shopPriceFilter');
-    if (priceFilterEl) {
-      priceFilterEl.addEventListener('change', (e) => {
-        shopPriceRange = e.target.value;
-        renderShop(view);
-      });
-    }
-
-    const sortEl = view.querySelector('#shopSortSelect');
-    if (sortEl) {
-      sortEl.addEventListener('change', (e) => {
-        shopSort = e.target.value;
-        renderShop(view);
-      });
-    }
-
-    view.querySelectorAll('[data-quickview]').forEach((el) => {
-      el.addEventListener('click', () => openProductQuickView(el.dataset.quickview));
-    });
-
-    view.querySelectorAll('[data-add-cart]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        addToCart(btn.dataset.addCart);
-        renderShop(view);
-      });
-    });
   }
 
-  function bindNavTriggers(root) {
-    root.querySelectorAll('[data-nav]').forEach((el) => {
-      el.addEventListener('click', () => navigate(el.dataset.nav));
+  // ===== 06. GỬI Ý KIẾN PHẢN HỒI & ĐÁNH GIÁ SẢN PHẨM (PDF TRANG 1, MỤC 6) =====
+  function renderFeedback(view) {
+    const heroBottle = (DATA.media && DATA.media.heroBottle) || 'assets/images/hero-bottle.jpg';
+    const totalCount = reviews.length;
+    const avg = totalCount
+      ? reviews.reduce((acc, r) => acc + Number(r.rating || 5), 0) / totalCount
+      : 5;
+    const starCounts = [5, 4, 3, 2, 1].map((s) => ({
+      star: s,
+      count: reviews.filter((r) => Number(r.rating) === s).length
+    }));
+
+    const aspectTags = [
+      'Hương thơm dễ chịu',
+      'Làm sạch tốt',
+      'An toàn, dịu nhẹ',
+      'Thân thiện môi trường',
+      'Ý tưởng sáng tạo',
+      'Bao bì đẹp mắt',
+      'Đề xuất cải tiến'
+    ];
+
+    const authUser = window.PEELVERSE_AUTH && window.PEELVERSE_AUTH.getUser ? window.PEELVERSE_AUTH.getUser() : null;
+    const defaultName = authUser
+      ? (authUser.user_metadata && (authUser.user_metadata.full_name || authUser.user_metadata.name)) ||
+        (authUser.email ? authUser.email.split('@')[0] : '')
+      : '';
+
+    const filteredReviews = reviews.filter((r) => {
+      if (reviewFilter === '5') return Number(r.rating) === 5;
+      if (reviewFilter === '4') return Number(r.rating) === 4;
+      if (reviewFilter === 'low') return Number(r.rating) <= 3;
+      return true;
     });
+
+    const ratingLabels = {
+      1: 'Cần cải thiện nhiều',
+      2: 'Chưa hài lòng',
+      3: 'Tạm ổn',
+      4: 'Hài lòng',
+      5: 'Rất hài lòng!'
+    };
+
+    view.innerHTML = `
+      <section class="page-hero-header">
+        <div>
+          <span class="eyebrow-tag">PHẢN HỒI &amp; ĐÁNH GIÁ SẢN PHẨM</span>
+          <h1 class="page-title" style="margin-top:6px;">Ý kiến phản hồi &amp; Đánh giá PEELVERSE</h1>
+          <p style="color:var(--text-muted);font-size:0.95rem;margin-top:6px;max-width:700px;">
+            Mỗi đánh giá và góp ý của bạn giúp nhóm PEELVERSE cải thiện công thức, mùi hương và hiệu quả làm sạch của dung dịch <strong>HOPE MVP</strong> tốt hơn mỗi ngày.
+          </p>
+        </div>
+      </section>
+
+      <section class="feedback-top-grid">
+        <!-- Left: Product Rating Summary -->
+        <aside class="feedback-summary-card">
+          <div class="feedback-product-row">
+            <img src="${heroBottle}" alt="Dung dịch lau bàn HOPE MVP PEELVERSE" class="feedback-prod-thumb" />
+            <div>
+              <span class="eyebrow-tag">MẪU THỬ HIỆN TẠI</span>
+              <h2 class="serif-heading" style="font-size:1.45rem;margin:6px 0 4px;">HOPE MVP — 500ml</h2>
+              <p style="font-size:0.84rem;color:var(--text-muted);">Dung dịch lau bàn sinh học chiết xuất từ vỏ cam, quýt, chanh, giấm trắng &amp; quế.</p>
+            </div>
+          </div>
+
+          <div class="feedback-score-box">
+            <div class="feedback-big-score">
+              <strong>${avg.toFixed(1)}</strong>
+              <div>
+                <div class="feedback-stars-static" aria-label="Điểm trung bình ${avg.toFixed(1)} trên 5 sao">
+                  ${renderStarsHtml(Math.round(avg))}
+                </div>
+                <span>Dựa trên ${totalCount} lượt đánh giá</span>
+              </div>
+            </div>
+
+            <div class="feedback-bars">
+              ${starCounts
+                .map((row) => {
+                  const pct = totalCount ? Math.round((row.count / totalCount) * 100) : 0;
+                  return `
+                  <div class="feedback-bar-row">
+                    <span>${row.star} ★</span>
+                    <div class="feedback-bar-track"><div class="feedback-bar-fill" style="width:${pct}%"></div></div>
+                    <span class="feedback-bar-num">${row.count}</span>
+                  </div>
+                `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: Submit Feedback & Rating Form -->
+        <form id="peelFeedbackForm" class="feedback-form-card" novalidate>
+          <h2 class="serif-heading" style="font-size:1.5rem;margin-bottom:4px;">Gửi đánh giá &amp; góp ý của bạn</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:16px;">Chọn số sao, điểm bạn ấn tượng và viết cảm nhận bên dưới.</p>
+
+          <!-- Interactive Star Rating -->
+          <div class="fb-field">
+            <label class="fb-label">Đánh giá mức độ hài lòng *</label>
+            <div class="fb-star-picker" id="fbStarPicker" role="radiogroup" aria-label="Chọn số sao đánh giá">
+              ${[1, 2, 3, 4, 5]
+                .map(
+                  (n) => `
+                <button type="button" class="fb-star-btn is-lit" data-star="${n}" role="radio" aria-checked="${n === 5}" aria-label="${n} sao — ${ratingLabels[n]}">★</button>
+              `
+                )
+                .join('')}
+              <span class="fb-star-text" id="fbStarText">5/5 — Rất hài lòng!</span>
+            </div>
+          </div>
+
+          <!-- Aspect Chips -->
+          <div class="fb-field">
+            <label class="fb-label">Điểm bạn ấn tượng hoặc muốn góp ý</label>
+            <div class="fb-tags-wrap" id="fbTagsWrap">
+              ${aspectTags
+                .map(
+                  (tag) => `
+                <button type="button" class="fb-tag-chip" data-tag="${tag}" aria-pressed="false">${tag}</button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="fb-two-col">
+            <div class="fb-field">
+              <label for="fbName" class="fb-label">Tên của bạn *</label>
+              <input id="fbName" type="text" required maxlength="60" placeholder="VD: Nguyễn Minh Anh" value="${escapeHtml(defaultName)}" />
+            </div>
+            <div class="fb-field">
+              <label for="fbRole" class="fb-label">Vai trò</label>
+              <select id="fbRole">
+                <option value="Học sinh nội trú">Học sinh nội trú</option>
+                <option value="Giáo viên">Giáo viên</option>
+                <option value="Phụ huynh">Phụ huynh</option>
+                <option value="Khách tham quan">Khách tham quan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fb-field">
+            <label for="fbComment" class="fb-label">Ý kiến phản hồi / Nhận xét sản phẩm *</label>
+            <textarea id="fbComment" rows="3" required maxlength="500" placeholder="Chia sẻ cảm nhận về mùi hương, độ sạch, thiết kế chai hoặc đề xuất để PEELVERSE tốt hơn..."></textarea>
+          </div>
+
+          <div id="fbFormError" class="fb-error-msg hidden" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            Gửi ý kiến phản hồi &amp; Đánh giá
+          </button>
+        </form>
+      </section>
+
+      <!-- Community Reviews Feed -->
+      <section class="feedback-feed-section">
+        <div class="feedback-feed-head">
+          <h2 class="serif-heading" style="font-size:1.55rem;">Phản hồi từ cộng đồng (${filteredReviews.length})</h2>
+          <div class="filter-pills" role="tablist" aria-label="Lọc đánh giá theo số sao">
+            <button type="button" class="filter-pill ${reviewFilter === 'all' ? 'active' : ''}" data-rev-filter="all">Tất cả</button>
+            <button type="button" class="filter-pill ${reviewFilter === '5' ? 'active' : ''}" data-rev-filter="5">5 sao</button>
+            <button type="button" class="filter-pill ${reviewFilter === '4' ? 'active' : ''}" data-rev-filter="4">4 sao</button>
+            <button type="button" class="filter-pill ${reviewFilter === 'low' ? 'active' : ''}" data-rev-filter="low">Góp ý (≤ 3 sao)</button>
+          </div>
+        </div>
+
+        <div class="feedback-list">
+          ${
+            filteredReviews.length === 0
+              ? `<div class="feedback-empty">Chưa có đánh giá nào thuộc bộ lọc này. Hãy là người đầu tiên gửi phản hồi nhé!</div>`
+              : filteredReviews
+                  .map(
+                    (rev) => `
+                <article class="feedback-item-card ${rev.isUserOwn ? 'is-user-own' : ''}">
+                  <div class="feedback-item-top">
+                    <div class="feedback-avatar" aria-hidden="true">${escapeHtml(String(rev.name || 'P').trim().charAt(0).toUpperCase())}</div>
+                    <div class="feedback-author">
+                      <div class="feedback-author-row">
+                        <strong>${escapeHtml(rev.name)}</strong>
+                        <span class="feedback-role-pill">${escapeHtml(rev.role || 'Thành viên')}</span>
+                        ${rev.isUserOwn ? '<span class="feedback-own-pill">Của bạn</span>' : ''}
+                      </div>
+                      <div class="feedback-item-meta">
+                        <span class="feedback-stars-inline">${renderStarsHtml(rev.rating)}</span>
+                        <span>• ${escapeHtml(rev.createdAt || '')}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="feedback-item-comment">${escapeHtml(rev.comment)}</p>
+                  ${
+                    Array.isArray(rev.tags) && rev.tags.length > 0
+                      ? `<div class="feedback-item-tags">${rev.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>`
+                      : ''
+                  }
+                </article>
+              `
+                  )
+                  .join('')
+          }
+        </div>
+      </section>
+    `;
+
+    // Bind interactive star picker
+    let selectedStar = 5;
+    const starBtns = view.querySelectorAll('.fb-star-btn');
+    const starText = view.querySelector('#fbStarText');
+
+    const paintStars = (val) => {
+      starBtns.forEach((b) => {
+        const n = Number(b.dataset.star);
+        b.classList.toggle('is-lit', n <= val);
+      });
+      if (starText) starText.textContent = `${val}/5 — ${ratingLabels[val] || ''}`;
+    };
+
+    starBtns.forEach((btn) => {
+      const n = Number(btn.dataset.star);
+      btn.addEventListener('mouseenter', () => paintStars(n));
+      btn.addEventListener('click', () => {
+        selectedStar = n;
+        starBtns.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.star) === selectedStar)));
+        paintStars(selectedStar);
+      });
+    });
+
+    const picker = view.querySelector('#fbStarPicker');
+    if (picker) {
+      picker.addEventListener('mouseleave', () => paintStars(selectedStar));
+    }
+
+    // Bind tag multi-select chips
+    const selectedTags = new Set();
+    view.querySelectorAll('.fb-tag-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag;
+        if (selectedTags.has(tag)) {
+          selectedTags.delete(tag);
+          chip.classList.remove('is-selected');
+          chip.setAttribute('aria-pressed', 'false');
+        } else {
+          selectedTags.add(tag);
+          chip.classList.add('is-selected');
+          chip.setAttribute('aria-pressed', 'true');
+        }
+      });
+    });
+
+    // Bind review filter pills
+    view.querySelectorAll('[data-rev-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        reviewFilter = btn.dataset.revFilter;
+        renderFeedback(view);
+      });
+    });
+
+    // Bind submit form
+    const form = view.querySelector('#peelFeedbackForm');
+    const errBox = view.querySelector('#fbFormError');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (view.querySelector('#fbName').value || '').trim();
+        const role = view.querySelector('#fbRole').value || 'Thành viên';
+        const comment = (view.querySelector('#fbComment').value || '').trim();
+
+        if (!name || name.length < 2) {
+          errBox.textContent = 'Vui lòng nhập tên của bạn (ít nhất 2 ký tự).';
+          errBox.classList.remove('hidden');
+          view.querySelector('#fbName').focus();
+          return;
+        }
+        if (!comment || comment.length < 8) {
+          errBox.textContent = 'Vui lòng chia sẻ nhận xét hoặc góp ý chi tiết hơn một chút (ít nhất 8 ký tự).';
+          errBox.classList.remove('hidden');
+          view.querySelector('#fbComment').focus();
+          return;
+        }
+        errBox.classList.add('hidden');
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const newReview = {
+          id: `rev-${Date.now()}`,
+          name,
+          role,
+          rating: selectedStar,
+          tags: Array.from(selectedTags),
+          comment,
+          createdAt: dateStr,
+          isUserOwn: true
+        };
+
+        reviews.unshift(newReview);
+        saveReviews(reviews);
+        reviewFilter = 'all';
+        triggerEcoConfetti();
+        showToast('Cảm ơn bạn! Ý kiến phản hồi & đánh giá đã được ghi nhận.');
+        renderFeedback(view);
+      });
+    }
+  }
+
+  function renderStarsHtml(count) {
+    const n = Math.max(1, Math.min(5, Number(count) || 5));
+    return `${'★'.repeat(n)}${'☆'.repeat(5 - n)}`;
   }
 
   // ===== SMART LIVE SEARCH / COMMAND PALETTE =====
-  const RECENT_SEARCH_KEY = 'peelverse_recent_search_v1';
-
   function normalizeVi(str) {
     return String(str || '')
       .toLowerCase()
@@ -2015,15 +1167,15 @@
   }
 
   function highlightMatch(text, query) {
-    if (!query) return text;
+    if (!query) return escapeHtml(text);
     const normText = normalizeVi(text);
     const normQuery = normalizeVi(query).trim();
-    if (!normQuery) return text;
+    if (!normQuery) return escapeHtml(text);
     const idx = normText.indexOf(normQuery);
-    if (idx === -1) return text;
-    const before = text.slice(0, idx);
-    const hit = text.slice(idx, idx + normQuery.length);
-    const after = text.slice(idx + normQuery.length);
+    if (idx === -1) return escapeHtml(text);
+    const before = escapeHtml(text.slice(0, idx));
+    const hit = escapeHtml(text.slice(idx, idx + normQuery.length));
+    const after = escapeHtml(text.slice(idx + normQuery.length));
     return `${before}<mark class="search-mark">${hit}</mark>${after}`;
   }
 
@@ -2049,6 +1201,7 @@
     const input = document.getElementById('globalSearch');
     const dropdown = document.getElementById('searchDropdown');
     const kbdEl = document.getElementById('searchShortcutKbd');
+    if (!input || !dropdown) return;
 
     if (kbdEl) {
       const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
@@ -2056,90 +1209,54 @@
     }
 
     const navEntries = [
-      { title: ' Khám phá (Trang chủ)', desc: 'Tổng quan dự án PEELVERSE, khởi nguồn, sứ mệnh & tầm nhìn', group: 'Điều hướng', action: () => navigate('home') },
-      { title: ' Khám phá nguyên liệu', desc: `Danh sách ${DATA.ingredients.length} nguyên liệu nghiên cứu và đặc tính`, group: 'Điều hướng', action: () => navigate('ingredients') },
-      { title: ' Quy trình thực hiện', desc: '6 bước thu gom, làm sạch, sơ chế, chiết xuất, lọc & đánh giá', group: 'Điều hướng', action: () => navigate('process') },
-      { title: ' Kiến thức khoa học', desc: '7 bài học về tinh dầu, limonene, độ pH, chiết xuất, kinh tế tuần hoàn', group: 'Điều hướng', action: () => navigate('science') },
-      { title: ' Mô phỏng chiết xuất', desc: '6 màn chơi tương tác tạo dung dịch lau bàn từ vỏ cam', group: 'Điều hướng', action: () => navigate('game') },
+      { title: 'Khám phá (Trang chủ)', desc: 'Tổng quan dự án PEELVERSE & dung dịch HOPE MVP', group: 'Điều hướng', action: () => navigate('home') },
+      { title: 'Về PEELVERSE', desc: 'Ý tưởng khởi nguồn từ nhà ăn nội trú và giá trị cộng đồng', group: 'Điều hướng', action: () => navigate('about') },
+      { title: 'Phòng Lab — Kiến thức khoa học', desc: '6 thành phần tương tác: Vỏ cam, chanh, quýt, giấm, nước, quế', group: 'Điều hướng', action: () => navigate('science') },
+      { title: 'Quy trình làm PEELVERSE', desc: 'Các bước sơ chế, xào vỏ cam, làm ấm, ngâm, lọc và đóng chai', group: 'Điều hướng', action: () => navigate('process') },
+      { title: 'Trò chơi nhập vai 5 bước (BabyBus)', desc: 'Thu gom vỏ cam, sơ chế, nấu 1:1, lọc dung dịch & đóng chai', group: 'Trò chơi', action: () => navigate('game', 'roleplay') },
+      { title: 'Trò chơi Phân loại rác (3 cấp độ)', desc: 'Kéo thả phân loại rác & trắc nghiệm ngẫu nhiên 3/10 câu hỏi', group: 'Trò chơi', action: () => navigate('game', 'waste') },
+      { title: 'Phản hồi & Đánh giá sản phẩm', desc: 'Chấm sao, gửi ý kiến góp ý và xem nhận xét cộng đồng', group: 'Điều hướng', action: () => navigate('feedback') }
     ];
 
-    const baseIndex = [
+    const searchIndex = [
       ...navEntries.map((n) => ({
         ...n,
         searchBlob: normalizeVi(`${n.title} ${n.desc} ${n.group}`)
       })),
-      ...DATA.ingredients.map((i) => ({
-        title: `${i.emoji} ${i.name}`,
-        desc: i.shortRole,
-        group: 'Nguyên liệu',
-        searchBlob: normalizeVi(`${i.name} ${i.category} ${i.shortRole} ${i.description}`),
-        action: () => {
-          navigate('ingredient-detail', i.id);
-          focusElementWithPulse('.detail-hero');
-        }
-      })),
-      ...DATA.scienceTopics.map((s) => ({
-        title: `${s.emoji} ${s.title}`,
-        desc: s.subtitle,
+      ...(DATA.scienceIngredients || []).map((ing) => ({
+        title: `${ing.emoji} ${ing.name}`,
+        desc: ing.compounds.map((c) => `${c.name}: ${c.effect}`).join(' • '),
         group: 'Kiến thức khoa học',
-        searchBlob: normalizeVi(`${s.title} ${s.subtitle} ${s.summary}`),
-        action: () => {
-          navigate('science-detail', s.id);
-          focusElementWithPulse('.info-box');
-        }
+        searchBlob: normalizeVi(`${ing.name} ${ing.category} ${ing.shortRole} ${ing.compounds.map((c) => `${c.name} ${c.effect}`).join(' ')}`),
+        action: () => navigate('science', ing.id)
       })),
-      ...DATA.processSteps.map((p) => ({
-        title: `${p.emoji} Bước ${p.step}: ${p.title}`,
-        desc: p.summary,
-        group: 'Quy trình thực hiện',
-        searchBlob: normalizeVi(`buoc ${p.step} ${p.title} ${p.summary} ${p.details}`),
+      ...(DATA.processSteps || []).map((p) => ({
+        title: `Bước ${p.step}: ${p.title}`,
+        desc: p.purpose,
+        group: 'Quy trình làm',
+        searchBlob: normalizeVi(`buoc ${p.step} ${p.title} ${p.bullets.join(' ')} ${p.purpose}`),
         action: () => {
           navigate('process');
           focusElementWithPulse(`[data-step-card="${p.step}"]`);
         }
       })),
-      ...GAMES.stages.map((g) => ({
-        title: `PEEL LAB • ${g.title}`,
-        desc: g.desc,
-        group: 'Mô phỏng',
-        searchBlob: normalizeVi(`peel lab mo phong chiet xuat ${g.title} ${g.desc}`),
-        action: () => navigate('game')
-      })),
       {
         title: `Liên hệ Zalo: ${CONTACT.zalo}`,
         desc: 'Mở hộp thoại liên hệ nhanh hoặc nhắn Zalo hỗ trợ PEELVERSE',
         group: 'Liên hệ',
-        searchBlob: normalizeVi(`lien he contact zalo ${CONTACT.zalo} ho tro tu van`),
+        searchBlob: normalizeVi(`lien he contact zalo ${CONTACT.zalo} ho tro`),
         action: () => openContactModal()
       },
       {
         title: `Email: ${CONTACT.email}`,
         desc: 'Gửi email hoặc sao chép địa chỉ liên hệ dự án PEELVERSE',
         group: 'Liên hệ',
-        searchBlob: normalizeVi(`lien he contact email ${CONTACT.email} gmail`),
+        searchBlob: normalizeVi(`lien he contact email ${CONTACT.email}`),
         action: () => openContactModal()
       }
     ];
 
-    function getSearchIndex() {
-      const productEntries = getAllShopProducts().map((sp) => ({
-        title: `${sp.name}`,
-        desc: `${formatVND(sp.price)} • ${sp.category}`,
-        group: 'Sản phẩm sinh học',
-        searchBlob: normalizeVi(`nuoc lau rua tay rua chen lau san xit khu mui sinh hoc gio hang ${sp.name} ${sp.category} ${sp.desc}`),
-        action: () => {
-          shopViewTab = 'catalog';
-          shopSourceFilter = 'Tất cả';
-          shopCategory = 'Tất cả';
-          shopPriceRange = 'all';
-          navigate('shop');
-          focusElementWithPulse(`[data-product-id="${sp.id}"]`);
-        }
-      }));
-      return [...baseIndex, ...productEntries];
-    }
-
-    const quickChips = ['Vỏ cam', 'Lá bạc hà', 'Limonene', 'Độ pH', 'Mô phỏng', 'Nước lau rửa'];
+    const quickChips = ['Vỏ cam', 'Limonene', 'Quy trình', 'Phân loại rác', 'Về PEELVERSE', 'Đánh giá'];
     let flatMatches = [];
     let activeIdx = -1;
 
@@ -2187,7 +1304,7 @@
         <div class="psearch__chips" aria-label="Từ khóa gợi ý">
           <button type="button" class="psearch__chip psearch__chip--lead" data-reset-search>
             <span class="psearch__count">${count}</span>
-            <span>Từ khóa phổ biến</span>
+            <span>Gợi ý nhanh</span>
           </button>
           ${quickChips
             .map(
@@ -2203,7 +1320,7 @@
       `;
     }
 
-    function bindPsearchListInteractions(listEl) {
+    function bindListHover(listEl) {
       if (!listEl) return;
       listEl.addEventListener('pointerover', (e) => {
         const row = e.target.closest('.psearch__row');
@@ -2230,7 +1347,7 @@
               ${
                 recents.length > 0
                   ? `<button type="button" class="psearch__action" id="clearRecentSearchBtn">Xóa tất cả</button>`
-                  : `<span class="psearch__head-label">${getSearchIndex().length} mục</span>`
+                  : `<span class="psearch__head-label">${searchIndex.length} mục</span>`
               }
             </div>
             <ul class="psearch__list">
@@ -2242,21 +1359,20 @@
                         (r, idx) => `
                 <li class="psearch__row" data-recent-row="${idx}">
                   <span class="psearch__divider" aria-hidden="true"></span>
-                  <div class="psearch__row-body" data-chip="${r}">
+                  <div class="psearch__row-body" data-chip="${escapeHtml(r)}">
                     <div class="psearch__tile" aria-hidden="true">
                       <div class="psearch__tile-art" style="background:#E3F1DF;display:grid;place-items:center;color:#28613D;font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;">
-                        ${String(r).trim().charAt(0).toUpperCase()}
+                        ${escapeHtml(String(r).trim().charAt(0).toUpperCase())}
                       </div>
                     </div>
                     <div class="psearch__row-text">
-                      <div class="psearch__row-title">${r}</div>
+                      <div class="psearch__row-title">${escapeHtml(r)}</div>
                       <div class="psearch__row-sub">Tìm kiếm gần đây</div>
                     </div>
                     <div class="psearch__remove-slot">
-                      <button type="button" class="psearch__remove" data-remove-recent="${r}" aria-label="Xóa ${r}">
+                      <button type="button" class="psearch__remove" data-remove-recent="${escapeHtml(r)}" aria-label="Xóa ${escapeHtml(r)}">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                       </button>
-                      <span class="psearch__tip" aria-hidden="true">Xóa<span class="psearch__tip-arrow"></span></span>
                     </div>
                   </div>
                 </li>
@@ -2265,7 +1381,7 @@
                       .join('')
                   : `
                 <li class="psearch__empty">
-                  <div>Gõ có dấu hoặc không dấu (VD: <strong>vo cam</strong>, <strong>la bac ha</strong>, <strong>rua chen</strong>) hoặc chọn từ khóa bên dưới.</div>
+                  <div>Gõ có dấu hoặc không dấu (VD: <strong>vo cam</strong>, <strong>limonene</strong>, <strong>quy trinh</strong>, <strong>phan loai rac</strong>) hoặc chọn từ khóa bên dưới.</div>
                 </li>
               `
               }
@@ -2275,7 +1391,7 @@
           <div class="psearch__foot"></div>
         `;
 
-        bindPsearchListInteractions(dropdown.querySelector('.psearch__list'));
+        bindListHover(dropdown.querySelector('.psearch__list'));
 
         dropdown.querySelectorAll('[data-chip]').forEach((el) => {
           el.addEventListener('click', (e) => {
@@ -2290,15 +1406,9 @@
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const term = btn.dataset.removeRecent;
-            const row = btn.closest('.psearch__row');
             const nextRecents = loadRecentSearches().filter((x) => x !== term);
             localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(nextRecents));
-            if (row) {
-              row.classList.add('psearch__row--leaving');
-              setTimeout(() => renderDropdown(), 180);
-            } else {
-              renderDropdown();
-            }
+            renderDropdown();
           });
         });
 
@@ -2314,7 +1424,7 @@
         return;
       }
 
-      flatMatches = getSearchIndex().filter((item) => item.searchBlob.includes(normQ)).slice(0, 10);
+      flatMatches = searchIndex.filter((item) => item.searchBlob.includes(normQ)).slice(0, 10);
 
       dropdown.innerHTML = `
         <div class="psearch__panel">
@@ -2326,7 +1436,7 @@
             <div class="psearch__sheet" aria-hidden="true"></div>
             ${
               flatMatches.length === 0
-                ? `<li class="psearch__empty"><div>Không tìm thấy kết quả cho "<strong>${rawQ}</strong>". Thử từ khóa như <em>vỏ cam, lá bạc hà, limonene, độ pH</em>.</div></li>`
+                ? `<li class="psearch__empty"><div>Không tìm thấy kết quả cho "<strong>${escapeHtml(rawQ)}</strong>". Thử từ khóa như <em>vỏ cam, limonene, quy trình, phân loại rác</em>.</div></li>`
                 : flatMatches
                     .map((item, idx) => {
                       const badgeChar = (item.group || 'P').trim().charAt(0).toUpperCase();
@@ -2335,13 +1445,13 @@
                   <span class="psearch__divider" aria-hidden="true"></span>
                   <div class="psearch__row-body">
                     <div class="psearch__tile" aria-hidden="true">
-                      <div class="psearch__tile-art" style="background:#78B982;display:grid;place-items:center;color:#FFFFFF;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;">
+                      <div class="psearch__tile-art" style="background:#78B982;display:grid;place-items:center;color:#FFFFFF;font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;">
                         ${badgeChar}
                       </div>
                     </div>
                     <div class="psearch__row-text">
                       <div class="psearch__row-title">${highlightMatch(item.title, rawQ)}</div>
-                      <div class="psearch__row-sub">${item.group} • ${highlightMatch(item.desc, rawQ)}</div>
+                      <div class="psearch__row-sub">${escapeHtml(item.group)} • ${highlightMatch(item.desc, rawQ)}</div>
                     </div>
                   </div>
                 </li>
@@ -2355,8 +1465,7 @@
         <div class="psearch__foot"></div>
       `;
 
-      const listEl = dropdown.querySelector('.psearch__list');
-      bindPsearchListInteractions(listEl);
+      bindListHover(dropdown.querySelector('.psearch__list'));
 
       const clearQueryBtn = dropdown.querySelector('#clearQueryBtn');
       if (clearQueryBtn) {
@@ -2414,7 +1523,6 @@
       }
     });
 
-    // Global shortcut: Ctrl+K / Cmd+K + Header Search Trigger
     const searchPanel = document.getElementById('searchBarPanel');
     const searchTriggerBtn = document.getElementById('searchTriggerBtn');
     const closeSearchPanelBtn = document.getElementById('closeSearchPanelBtn');
@@ -2433,16 +1541,11 @@
     if (searchTriggerBtn) {
       searchTriggerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (searchPanel && !searchPanel.classList.contains('hidden')) {
-          closeSearchPanel();
-        } else {
-          openSearchPanel();
-        }
+        if (searchPanel && !searchPanel.classList.contains('hidden')) closeSearchPanel();
+        else openSearchPanel();
       });
     }
-    if (closeSearchPanelBtn) {
-      closeSearchPanelBtn.addEventListener('click', closeSearchPanel);
-    }
+    if (closeSearchPanelBtn) closeSearchPanelBtn.addEventListener('click', closeSearchPanel);
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -2459,171 +1562,6 @@
         dropdown.classList.add('hidden');
       }
     });
-  }
-
-  // ===== SIDEBAR COLLAPSE, RESIZE & TOOLTIP =====
-  const SIDEBAR_STORAGE_KEY = 'peelverse_sidebar_v1';
-  const SIDEBAR_DEFAULT_WIDTH = 260;
-  const SIDEBAR_COLLAPSED_WIDTH = 76;
-  const SIDEBAR_MIN_WIDTH = 220;
-  const SIDEBAR_MAX_WIDTH = 340;
-  const SIDEBAR_SNAP_COLLAPSE = 160;
-
-  function loadSidebarPrefs() {
-    try {
-      const raw = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (!raw) return { collapsed: false, width: SIDEBAR_DEFAULT_WIDTH };
-      const p = JSON.parse(raw);
-      const w = Number(p.width);
-      return {
-        collapsed: Boolean(p.collapsed),
-        width: Number.isFinite(w) ? Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, w)) : SIDEBAR_DEFAULT_WIDTH
-      };
-    } catch {
-      return { collapsed: false, width: SIDEBAR_DEFAULT_WIDTH };
-    }
-  }
-
-  let sidebarPrefs = loadSidebarPrefs();
-
-  function saveSidebarPrefs() {
-    localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(sidebarPrefs));
-  }
-
-  let sidebarManualOverride = false;
-
-  function applySidebarLayout() {
-    const w = window.innerWidth;
-    const isMobile = w <= 767;
-    const isTabletPortrait = w >= 768 && w <= 1023 && window.innerHeight > w;
-    const btn = document.getElementById('sidebarCollapseBtn');
-
-    if (isMobile) {
-      document.body.classList.remove('sidebar-collapsed');
-      document.documentElement.style.setProperty('--current-sidebar-width', `${SIDEBAR_DEFAULT_WIDTH}px`);
-      return;
-    }
-
-    const shouldCollapse = sidebarManualOverride ? sidebarPrefs.collapsed : (sidebarPrefs.collapsed || isTabletPortrait);
-
-    if (shouldCollapse) {
-      document.body.classList.add('sidebar-collapsed');
-      document.documentElement.style.setProperty('--current-sidebar-width', `${SIDEBAR_COLLAPSED_WIDTH}px`);
-      if (btn) btn.title = 'Mở rộng thanh bên (⌘B / Ctrl+B)';
-    } else {
-      document.body.classList.remove('sidebar-collapsed');
-      document.documentElement.style.setProperty('--current-sidebar-width', `${sidebarPrefs.width}px`);
-      if (btn) btn.title = 'Thu gọn thanh bên (⌘B / Ctrl+B)';
-    }
-  }
-
-  function toggleSidebarCollapse() {
-    if (window.innerWidth <= 767) return;
-    sidebarManualOverride = true;
-    sidebarPrefs.collapsed = !document.body.classList.contains('sidebar-collapsed');
-    saveSidebarPrefs();
-    applySidebarLayout();
-    hideSidebarTooltip();
-  }
-
-  function hideSidebarTooltip() {
-    const tip = document.getElementById('sidebarTooltip');
-    if (tip) {
-      tip.classList.remove('visible');
-      tip.setAttribute('aria-hidden', 'true');
-    }
-  }
-
-  function setupSidebarEnhancements() {
-    applySidebarLayout();
-
-    const collapseBtn = document.getElementById('sidebarCollapseBtn');
-    const resizeHandle = document.getElementById('sidebarResizeHandle');
-    const tooltip = document.getElementById('sidebarTooltip');
-
-    if (collapseBtn) {
-      collapseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleSidebarCollapse();
-      });
-    }
-
-    // Keyboard shortcut: Ctrl + B or Cmd + B
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
-        const tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
-        e.preventDefault();
-        toggleSidebarCollapse();
-      }
-    });
-
-    // Hover tooltips when collapsed
-    if (tooltip) {
-      document.querySelectorAll('#sidebar .nav-item[data-tooltip]').forEach((item) => {
-        item.addEventListener('mouseenter', () => {
-          if (!document.body.classList.contains('sidebar-collapsed') || window.innerWidth <= 768) return;
-          const rect = item.getBoundingClientRect();
-          tooltip.textContent = item.dataset.tooltip;
-          tooltip.style.left = `${rect.right + 12}px`;
-          tooltip.style.top = `${rect.top + rect.height / 2}px`;
-          tooltip.style.transform = 'translateY(-50%)';
-          tooltip.classList.add('visible');
-          tooltip.setAttribute('aria-hidden', 'false');
-        });
-        item.addEventListener('mouseleave', hideSidebarTooltip);
-        item.addEventListener('click', hideSidebarTooltip);
-      });
-    }
-
-    // Drag to resize on desktop
-    if (resizeHandle) {
-      let isDragging = false;
-
-      resizeHandle.addEventListener('pointerdown', (e) => {
-        if (window.innerWidth <= 768) return;
-        isDragging = true;
-        document.body.classList.add('sidebar-resizing');
-        hideSidebarTooltip();
-        e.preventDefault();
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const x = e.clientX;
-        if (x < SIDEBAR_SNAP_COLLAPSE) {
-          sidebarPrefs.collapsed = true;
-          document.body.classList.add('sidebar-collapsed');
-          document.documentElement.style.setProperty('--current-sidebar-width', `${SIDEBAR_COLLAPSED_WIDTH}px`);
-        } else {
-          const clamped = Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, x));
-          sidebarPrefs.collapsed = false;
-          sidebarPrefs.width = Math.round(clamped);
-          document.body.classList.remove('sidebar-collapsed');
-          document.documentElement.style.setProperty('--current-sidebar-width', `${sidebarPrefs.width}px`);
-        }
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        document.body.classList.remove('sidebar-resizing');
-        saveSidebarPrefs();
-        applySidebarLayout();
-      });
-
-      // Double-click handle to reset default width
-      resizeHandle.addEventListener('dblclick', () => {
-        if (window.innerWidth <= 768) return;
-        sidebarPrefs.collapsed = false;
-        sidebarPrefs.width = SIDEBAR_DEFAULT_WIDTH;
-        saveSidebarPrefs();
-        applySidebarLayout();
-        showToast('↔ Đã đặt lại độ rộng thanh điều hướng mặc định (260px)');
-      });
-    }
-
-    window.addEventListener('resize', applySidebarLayout);
   }
 
   // ===== CONTACT MODAL & CLIPBOARD COPY =====
@@ -2660,11 +1598,9 @@
     if (!text) return;
 
     copyTextWithFallback(text).then(() => {
-      if (!btn.dataset.origHtml) {
-        btn.dataset.origHtml = btn.innerHTML;
-      }
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
       btn.classList.add('copied');
-      btn.innerHTML = isTextMode ? `${PVIcon('check', 15)} <span>Đã sao chép!</span>`: PVIcon('check', 15);
+      btn.innerHTML = isTextMode ? `${PVIcon('check', 15)} <span>Đã sao chép!</span>` : PVIcon('check', 15);
       showToast(`Đã sao chép ${label}: ${text}`);
       clearTimeout(Number(btn.dataset.copyTimer || 0));
       const t = setTimeout(() => {
@@ -2693,9 +1629,6 @@
 
   // ===== INIT =====
   document.addEventListener('DOMContentLoaded', () => {
-    setupSidebarEnhancements();
-
-    // Sticky Glassmorphism Topbar & Back to Top scroll listener
     const topbarHeader = document.getElementById('topbar');
     const backToTopBtn = document.getElementById('backToTopBtn');
     const onScroll = () => {
@@ -2712,7 +1645,6 @@
       });
     }
 
-    // Contact Modal triggers
     const menuContactBtn = document.getElementById('menuContactBtn');
     const closeContactBtn = document.getElementById('closeContactBtn');
     const contactOverlay = document.getElementById('contactOverlay');
@@ -2728,25 +1660,13 @@
         if (e.target === contactOverlay) closeContactModal();
       });
     }
-    // Quick-View Modal close triggers
-    const closeQvBtn = document.getElementById('closeQuickViewBtn');
-    const qvOverlay = document.getElementById('productQuickViewOverlay');
-    if (closeQvBtn) closeQvBtn.addEventListener('click', closeProductQuickView);
-    if (qvOverlay) {
-      qvOverlay.addEventListener('click', (e) => {
-        if (e.target === qvOverlay) closeProductQuickView();
-      });
-    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeContactModal();
-        closeCartDrawer();
-        closeProductQuickView();
       }
     });
 
-    // Global delegated click for copy buttons & route triggers
     document.addEventListener('click', (e) => {
       const copyEl = e.target.closest('[data-copy]');
       if (copyEl) {
@@ -2761,37 +1681,8 @@
       }
     });
 
-    // Cart Drawer & Floating Mini-Cart Bar
-    const cartToggleBtn = document.getElementById('cartToggleBtn');
-    const floatingCartBar = document.getElementById('floatingCartBar');
-    const closeCartBtn = document.getElementById('closeCartBtn');
-    const cartOverlay = document.getElementById('cartOverlay');
-    if (cartToggleBtn) cartToggleBtn.addEventListener('click', openCartDrawer);
-    if (floatingCartBar) floatingCartBar.addEventListener('click', openCartDrawer);
-    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCartDrawer);
-    if (cartOverlay) cartOverlay.addEventListener('click', closeCartDrawer);
-
-    window.addEventListener('peelverse:auth-ready', () => {
-      if (currentRoute === 'creator') {
-        render();
-      }
-      if (!communityLoaded && !communityLoading) {
-        refreshCommunityProducts();
-      }
-    });
-
     setupSearch();
-    updateHeaderStats();
-    updateCartBadges();
-    const initTopNav =
-      currentRoute === 'home' || currentRoute === 'about'
-        ? 'home'
-        : currentRoute === 'game' || currentRoute === 'game-play'
-        ? 'game'
-        : currentRoute === 'ingredients' || currentRoute === 'process' || currentRoute === 'science'
-        ? 'lab'
-        : '';
-    syncActiveNav(initTopNav);
+    syncActiveNav(currentRoute);
     render();
   });
 })();

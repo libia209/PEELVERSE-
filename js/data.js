@@ -13,7 +13,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Trái cây',
       isCore: true,
-      image: 'assets/images/Uong-Nuoc-Vo-Cam-Gia.jpg',
+      image: 'assets/images/ing-citrus.jpg',
       shortRole: 'Nguồn nguyên liệu thực vật chứa các hợp chất tạo mùi và tinh dầu',
       description: 'Vỏ cam sau bữa ăn chứa nhiều túi tinh dầu tự nhiên ở lớp vỏ ngoài (flavedo). Khi nghiên cứu và chiết xuất đúng cách, chúng có thể được tận dụng cho dung dịch làm sạch bề mặt hằng ngày.',
       composition: [

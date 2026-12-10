@@ -90,7 +90,7 @@ window.PEELVERSE_DATA = {
       emoji: '',
       category: 'Gia vị',
       isCore: true,
-      image: 'assets/images/tinh-dau-bac-ha-10ml.webp',
+      image: 'assets/images/que1-16970152467671254041502 (1).webp',
       shortRole: 'Nguyên liệu tạo hương có nguồn gốc thực vật',
       description: 'Vỏ quế khô là nguyên liệu thảo mộc quen thuộc của Việt Nam, mang mùi hương ấm áp dễ chịu, giúp cân bằng mùi chua đặc trưng của giấm trắng.',
       composition: [
@@ -140,7 +140,7 @@ window.PEELVERSE_DATA = {
   processSteps: [
     {
       step: 1,
-      title: 'Thu gom nguyên liệu',
+      title: 'SƠ CHẾ VỎ CAM',
       emoji: '',
       image: 'assets/images/Quy trình chế biến vỏ quýt tươi sạch.png',
       summary: 'Thu gom vỏ trái cây, phân loại và ghi nhận tình trạng nguyên liệu.',
@@ -149,7 +149,7 @@ window.PEELVERSE_DATA = {
     },
     {
       step: 2,
-      title: 'Làm sạch',
+      title: 'Xào vỏ cam',
       emoji: '',
       image: 'assets/images/step-2-wash.jpg',
       summary: 'Loại bỏ bụi bẩn và các phần không phù hợp, chuẩn bị nguyên liệu.',
@@ -160,7 +160,7 @@ window.PEELVERSE_DATA = {
       step: 3,
       title: 'Sơ chế',
       emoji: '',
-      image: 'assets/images/step-3-prep.jpg',
+      image: 'assets/images/1794925945916_7459579527107230676_g6720289497890080530_d5449c1a6f2af5973fface3601ea96a7',
       summary: 'Chuẩn bị nguyên liệu với kích thước tương đối đồng đều để thuận tiện nghiên cứu.',
       details: 'Cắt vỏ trái cây thành các miếng nhỏ kích thước khoảng 1.5 – 2 cm. Việc tăng diện tích bề mặt tiếp xúc giúp dung môi dễ dàng thấm vào các túi tinh dầu và đẩy nhanh quá trình khuếch tán hợp chất.',
       tip: 'Kích thước đồng đều giúp quá trình chiết xuất diễn ra đều hơn và dễ lọc hơn ở bước sau.'

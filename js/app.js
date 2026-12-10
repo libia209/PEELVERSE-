@@ -763,35 +763,22 @@
     });
   }
 
-  // ===== 05. TRÒ CHƠI (2 GAMES: BABYBUS ROLEPLAY + 3-LEVEL WASTE SORTING & QUIZ) =====
+  // ===== 05. TRÒ CHƠI (2 GAMES: NHẬP VAI PHA CHẾ 5 BƯỚC + PHÂN LOẠI RÁC 3 CẤP ĐỘ) =====
   function renderGameHub(view) {
     view.innerHTML = `
-      <section class="game-hub-header">
+      <section class="pvg-hub-top">
         <div>
           <span class="eyebrow-tag">KHU VỰC TRÒ CHƠI TƯƠNG TÁC</span>
-          <h1 class="page-title" style="margin-top:6px;">Trò chơi PEELVERSE</h1>
-          <p style="color:var(--text-muted);font-size:0.93rem;margin-top:4px;">
-            Trải nghiệm 2 trò chơi hấp dẫn: tự tay pha chế dung dịch vỏ cam 5 bước kiểu nhập vai BabyBus và thử thách phân loại rác + trắc nghiệm khoa học 3 cấp độ!
-          </p>
+          <h1 class="page-title" style="margin-top:4px;">Trò chơi PEELVERSE</h1>
         </div>
 
-        <div class="pv-ltabs pv-ltabs--game" data-ltabs-id="gameswitch">
-          <div class="pv-ltabs__strip" aria-hidden="true"></div>
-          <div class="pv-ltabs__surface" aria-hidden="true">
-            <div class="pv-ltabs__gooLayer">
-              <div class="pv-ltabs__blob"></div>
-              <div class="pv-ltabs__body"></div>
-            </div>
-            <div class="pv-ltabs__indicator"></div>
-          </div>
-          <div class="pv-ltabs__nav" role="tablist" aria-label="Chọn trò chơi PEELVERSE">
-            <button type="button" class="pv-ltabs__btn ${activeGameMode === 'roleplay' ? 'active' : ''}" data-game-mode="roleplay" role="tab" aria-selected="${activeGameMode === 'roleplay'}">
-              <span>🧪 Nhập vai Pha chế (5 bước)</span>
-            </button>
-            <button type="button" class="pv-ltabs__btn ${activeGameMode === 'waste' ? 'active' : ''}" data-game-mode="waste" role="tab" aria-selected="${activeGameMode === 'waste'}">
-              <span>♻️ Phân loại rác (3 cấp độ)</span>
-            </button>
-          </div>
+        <div class="pvg-mode-switcher" role="tablist" aria-label="Chọn chế độ trò chơi PEELVERSE">
+          <button type="button" class="pv-btn-3d pv-btn-3d--green pvg-mode-btn ${activeGameMode === 'roleplay' ? 'is-current' : ''}" data-game-mode="roleplay" role="tab" aria-selected="${activeGameMode === 'roleplay'}">
+            🧪 Nhập vai Pha chế (5 bước)
+          </button>
+          <button type="button" class="pv-btn-3d pv-btn-3d--orange pvg-mode-btn ${activeGameMode === 'waste' ? 'is-current' : ''}" data-game-mode="waste" role="tab" aria-selected="${activeGameMode === 'waste'}">
+            ♻️ Phân loại rác (3 cấp độ)
+          </button>
         </div>
       </section>
 
@@ -805,9 +792,6 @@
         activeGameMode = mode;
         if (GAMES && GAMES.cleanup) GAMES.cleanup();
         renderGameHub(view);
-        if (window.PEELVERSE_MOTION) {
-          window.PEELVERSE_MOTION.initLiquidTabs(view);
-        }
       });
     });
 
@@ -819,13 +803,12 @@
         onComplete: () => {
           state.clearedRoleplay = true;
           saveState();
-          triggerEcoConfetti();
-          showToast('Chúc mừng! Bạn đã hoàn thành chai dung dịch PEELVERSE HOPE MVP!');
+          showToast('Chúc mừng! Bạn đã nhận Chứng nhận Nhà Pha Chế Xanh PEELVERSE!');
         },
         onSwitchToWaste: () => {
           activeGameMode = 'waste';
+          if (GAMES && GAMES.cleanup) GAMES.cleanup();
           renderGameHub(view);
-          if (window.PEELVERSE_MOTION) window.PEELVERSE_MOTION.initLiquidTabs(view);
         }
       });
     } else if (activeGameMode === 'waste' && GAMES.mountWasteSortingGame) {
@@ -833,13 +816,12 @@
         onComplete: (score) => {
           state.bestWasteScore = Math.max(state.bestWasteScore || 0, score);
           saveState();
-          triggerEcoConfetti();
-          showToast(`Xuất sắc! Bạn đã hoàn thành cả 3 cấp độ với ${score} điểm!`);
+          showToast(`Xuất sắc! Hoàn thành Phân loại rác & Trắc nghiệm với ${score} điểm!`);
         },
         onSwitchToRoleplay: () => {
           activeGameMode = 'roleplay';
+          if (GAMES && GAMES.cleanup) GAMES.cleanup();
           renderGameHub(view);
-          if (window.PEELVERSE_MOTION) window.PEELVERSE_MOTION.initLiquidTabs(view);
         }
       });
     }

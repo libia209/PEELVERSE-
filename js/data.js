@@ -44,7 +44,7 @@ window.PEELVERSE_DATA = {
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#CA8A04',
       accentSoft: '#FEFCE8',
-      image: 'assets/images/ing-lemon.jpg',
+      image: 'assets/images/chanh.jpg',
       hotspot: { x: 76, y: 28 },
       shortRole: 'Bổ sung axit tự nhiên giúp loại bỏ cặn khoáng, vết bẩn và tăng hương thơm thanh mát.',
       compounds: [
@@ -67,7 +67,7 @@ window.PEELVERSE_DATA = {
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#D97706',
       accentSoft: '#FFF7ED',
-      image: 'assets/images/ing-tangerine.jpg',
+      image: 'assets/images/quyt.webp',
       hotspot: { x: 16, y: 56 },
       shortRole: 'Giàu tinh dầu thơm tự nhiên giúp hòa tan dầu mỡ nhẹ và bổ sung hợp chất chống oxy hóa.',
       compounds: [

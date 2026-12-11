@@ -1183,11 +1183,6 @@
 
         reviews.unshift(newReview);
         saveReviews(reviews);
-        insertReviewToSupabase(newReview).then((success) => {
-          if (success) {
-           showToast('Cảm ơn bạn! Ý kiến phản hồi & đánh giá đã được ghi nhận.');
-           } else {
-           showToast('Không thể đồng bộ đánh giá lên máy chủ!');
         reviewFilter = 'all';
         triggerEcoConfetti()
         renderFeedback(view);

@@ -382,11 +382,11 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'rev-3',
-      name: 'Lê Ngọc Bảo Trâm',
-      role: 'Học sinh nội trú',
+      name: 'Bác Sĩ Lộc',
+      role: 'Phụ huynh',
       rating: 4,
       tags: ['Hương thơm dễ chịu', 'An toàn, dịu nhẹ'],
-      comment: 'Lau xong da tay không bị khô rát. Mình góp ý nhóm có thể thử thêm phiên bản hương vỏ chanh + bạc hà mát hơn cho mùa hè nhé!',
+      comment: 'Cô thấy rất thơm, cô thích cái mùi này, con cô nói đây là cái mùi chữa lành. Các con nên để sản phẩm lâu hơn để xem thử chất lượng dùng còn tốt như ban đầu không',
       createdAt: '2026-12-03'
     }
   ],

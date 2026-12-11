@@ -159,10 +159,10 @@ window.PEELVERSE_DATA = {
     },
     {
       step: 2,
-      title: 'XÀO VỎ CAM',
+      title: 'SAO VỎ CAM',
       image: 'assets/images/process-step-2.jpg',
       bullets: [
-        'Cho vỏ cam vào nồi xào khô.',
+        'Cho vỏ cam vào nồi và sao khô.',
         'Kiểm soát nhiệt độ vừa phải.'
       ],
       purpose: 'Loại bỏ một số vi sinh vật của vỏ cam để giúp sản phẩm sạch hơn.'

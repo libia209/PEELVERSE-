@@ -9,7 +9,7 @@ window.PEELVERSE_DATA = {
   media: {
     heroBottle: 'assets/images/dung dịch.jpg',
     aboutDiningHall: 'assets/images/about-dining-hall.jpg',
-    scienceHubVisual: 'assets/images/science-hub-visual.jpg'
+    scienceHubVisual: 'assets/images/Chai xịt HOPE MP trên bàn gỗ.png'
   },
 
   // 6 thành phần khoa học tương tác trong Phòng Lab (Bản bổ sung dự án)

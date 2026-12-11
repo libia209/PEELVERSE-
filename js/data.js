@@ -7,7 +7,7 @@ window.PEELVERSE_DATA = {
   },
 
   media: {
-    heroBottle: 'assets/images/hero-bottle.jpg',
+    heroBottle: 'assets/images/dung dịch.jpg',
     aboutDiningHall: 'assets/images/about-dining-hall.jpg',
     scienceHubVisual: 'assets/images/science-hub-visual.jpg'
   },

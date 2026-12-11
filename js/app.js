@@ -64,6 +64,64 @@
       // ignore
     }
   }
+  // ===== SUPABASE REVIEW SYSTEM =====
+
+  async function fetchReviewsFromSupabase() {
+    try {
+      const { data, error } = await sb
+        .from('reviews')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      return (data || []).map((r) => ({
+        id: r.id,
+        name: r.name,
+        role: r.role || '',
+        rating: r.rating,
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        comment: r.comment,
+        createdAt: r.created_at
+          ? r.created_at.slice(0, 10)
+          : '',
+        isUserOwn: r.is_user_own ?? true
+      }));
+    } catch (error) {
+      console.error('Lỗi tải Reviews từ Supabase:', error);
+      return null;
+    }
+  }
+
+  async function insertReviewToSupabase(review) {
+    try {
+      const { error } = await sb
+        .from('reviews')
+        .insert({
+          id: review.id,
+          name: review.name,
+          role: review.role || '',
+          rating: Number(review.rating),
+          tags: review.tags || [],
+          comment: review.comment,
+          created_at: new Date(
+            `${review.createdAt}T00:00:00`
+          ).toISOString(),
+          is_user_own: true
+        });
+
+      if (error) throw error;
+
+      console.log('Đã lưu đánh giá lên Supabase!');
+      return true;
+    } catch (error) {
+      console.error('Lỗi lưu Review:', error);
+      return false;
+    }
+  }
+
+  // ===== END SUPABASE REVIEW SYSTEM =====
+
 
   let state = loadState();
   let reviews = loadReviews();

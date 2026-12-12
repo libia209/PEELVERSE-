@@ -381,7 +381,7 @@
             <span class="pv-oil-sparkle s3" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s4" aria-hidden="true"></span>
           </div>
-          <figcaption class="editorial-caption">FIG. 01 — HOPE MVP • DUNG DỊCH LAU BÀN SINH HỌC PEELVERSE (500ML)</figcaption>
+          <figcaption class="editorial-caption">FIG. 01 — PEELVERSE • DUNG DỊCH LAU BÀN SINH HỌC PEELVERSE (500ML)</figcaption>
         </figure>
       </section>
 

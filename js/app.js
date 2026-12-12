@@ -887,7 +887,7 @@
 
   // ===== 06. GỬI Ý KIẾN PHẢN HỒI & ĐÁNH GIÁ SẢN PHẨM (PDF TRANG 1, MỤC 6) =====
   function renderFeedback(view) {
-    const heroBottle = (DATA.media && DATA.media.heroBottle) || 'assets/images/hero-bottle.jpg';
+    const heroBottle ='assets/images/hero-bottle.jpg';
     const totalCount = reviews.length;
     const avg = totalCount
       ? reviews.reduce((acc, r) => acc + Number(r.rating || 5), 0) / totalCount

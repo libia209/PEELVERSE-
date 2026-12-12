@@ -353,7 +353,7 @@
 
   // ===== 01. HOME VIEW (HERO WITH NEW HOPE MVP BOTTLE PHOTO) =====
   function renderHome(view) {
-    const heroBottle = (DATA.media && DATA.media.heroBottle) || 'assets/images/hero-bottle.jpg';
+    const heroBottle = (DATA.media && DATA.media.heroBottle) || 'assets/images/hero-peel.jpg';
     const avgRating = reviews.length
       ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
       : '5.0';

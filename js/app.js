@@ -364,7 +364,7 @@
           <span class="eyebrow-tag">PEELVERSE • FROM PEEL TO PURPOSE</span>
           <h1 class="editorial-hero-title">Tận dụng vỏ trái cây cho giải pháp làm sạch hằng ngày.</h1>
           <p class="editorial-hero-desc">
-            PEELVERSE nghiên cứu và phát triển dung dịch lau bàn sinh học <strong>HOPE MVP</strong> từ vỏ cam, quýt, chanh kết hợp giấm trắng, nước và quế — dịu nhẹ, thơm tự nhiên và giảm thiểu rác thải hữu cơ trong môi trường học đường.
+            MVP nghiên cứu và phát triển dung dịch lau bàn sinh học <strong>PEELVERSE</strong> từ vỏ cam, quýt, chanh kết hợp giấm trắng, nước và quế — dịu nhẹ, thơm tự nhiên và giảm thiểu rác thải hữu cơ trong môi trường học đường.
           </p>
           <div class="editorial-hero-actions">
             <button type="button" class="btn btn-primary" data-nav="about">Về PEELVERSE</button>
@@ -375,7 +375,7 @@
         <figure class="editorial-hero-figure">
           <div class="editorial-figure-frame hero-bottle-frame">
             <span class="pv-hero-aura" aria-hidden="true"></span>
-            <img src="${heroBottle}" alt="Chai dung dịch lau bàn sinh học HOPE MVP 500ml của dự án PEELVERSE" />
+            <img src="${heroBottle}" alt="Chai dung dịch lau bàn sinh học PEELVERSE 500ml" />
             <span class="pv-oil-sparkle s1" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s2" aria-hidden="true"></span>
             <span class="pv-oil-sparkle s3" aria-hidden="true"></span>

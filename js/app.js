@@ -557,7 +557,7 @@
           <span class="eyebrow-tag">PHÒNG LAB • KIẾN THỨC KHOA HỌC</span>
           <h1 class="page-title" style="margin-top:6px;">Kiến thức khoa học các thành phần</h1>
           <p style="color:var(--text-muted);font-size:0.95rem;margin-top:6px;max-width:680px;">
-            Nhấn trực tiếp vào từng hình ảnh thành phần xung quanh chai <strong>HOPE MVP</strong> hoặc chọn thẻ bên dưới để khám phá các hợp chất hóa học và tác dụng của từng nguyên liệu.
+            Nhấn trực tiếp vào từng hình ảnh thành phần xung quanh chai <strong> dung dịch lau bàn  PEELVERSE</strong> hoặc chọn thẻ bên dưới để khám phá các hợp chất hóa học và tác dụng của từng nguyên liệu.
           </p>
         </div>
         <div class="sci-progress-pill" aria-live="polite">

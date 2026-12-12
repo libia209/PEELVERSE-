@@ -7,7 +7,7 @@ window.PEELVERSE_DATA = {
   },
 
   media: {
-    heroBottle: 'assets/images/Chai xịt HOPE MVP cam quýt (1).png',
+    heroBottle: 'assets/images/hero-bottle.jpg',
     aboutDiningHall: 'assets/images/about-dining-hall.jpg',
     scienceHubVisual: 'assets/images/Chai xịt HOPE MP trên bàn gỗ.png'
   },

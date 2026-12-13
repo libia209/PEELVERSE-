@@ -16,7 +16,7 @@ window.PEELVERSE_DATA = {
   scienceIngredients: [
     {
       id: 'vo-cam',
-      name: 'Vỏ cam',
+      name: 'Vỏ cam - Nồng độ pH 4,0 – 6,0',
       emoji: '🍊',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#EA580C',
@@ -39,7 +39,7 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'vo-chanh',
-      name: 'Vỏ chanh',
+      name: 'Vỏ chanh: Nồng độ pH 3,5 – 5,5',
       emoji: '🍋',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#CA8A04',
@@ -62,7 +62,7 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'vo-quyt',
-      name: 'Vỏ quýt',
+      name: 'Vỏ quýt: Nồng độ pH 3,5 – 5,5',
       emoji: '🍊',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#D97706',
@@ -85,7 +85,7 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'giam-trang',
-      name: 'Giấm trắng',
+      name: 'Giấm trắng: Nồng độ pH 2,0 – 3,0',
       emoji: '🧪',
       category: 'Dung môi axit nhẹ',
       accent: '#0284C7',
@@ -103,7 +103,7 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'nuoc',
-      name: 'Nước',
+      name: 'Nước: Nồng độ pH 6,5 – 7,5',
       emoji: '💧',
       category: 'Dung môi nền',
       accent: '#0EA5E9',
@@ -121,7 +121,7 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'que',
-      name: 'Quế',
+      name: 'Quế: Nồng độ pH 5,0 – 6,5',
       emoji: '🌿',
       category: 'Thảo mộc tạo hương',
       accent: '#92400E',

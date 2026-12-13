@@ -35,11 +35,6 @@ window.PEELVERSE_DATA = {
           formula: 'Polyphenol thực vật',
           effect: 'Có khả năng chống oxy hóa.'
         }
-        {
-          name: 'pH',
-          formula: '4.0-6.0',
-          effect: 'Khử mùi, hỗ trợ làm sạch dầu mỡ, tạo hương thơm tự nhiên'
-        }
       ]
     },
     {
@@ -62,11 +57,6 @@ window.PEELVERSE_DATA = {
           name: 'Limonene',
           formula: 'C₁₀H₁₆',
           effect: 'Tạo hương thơm, hỗ trợ làm sạch dầu mỡ.'
-        }
-        {
-          name: 'pH',
-          formula: '3,5 – 5,5',
-          effect: 'Hỗ trợ loại bỏ cặn bẩn, làm sạch bề mặt và khử mùi.'
         }
       ]
     },
@@ -91,11 +81,6 @@ window.PEELVERSE_DATA = {
           formula: 'Nhóm Flavonoid',
           effect: 'Có khả năng chống oxy hóa.'
         }
-        {
-          name: 'pH',
-          formula: '3,5 – 5,5',
-          effect: 'Khử mùi, tạo hương thơm, hỗ trợ làm sạch.'
-        },
       ]
     },
     {
@@ -114,11 +99,6 @@ window.PEELVERSE_DATA = {
           formula: 'CH₃COOH',
           effect: 'Tạo môi trường axit, hỗ trợ loại bỏ cặn khoáng.'
         }
-        {
-          name: 'pH',
-          formula: '2,0 – 3,0',
-          effect: 'Hỗ trợ hòa tan cặn khoáng, khử mùi và làm sạch một số bề mặt.'
-        }
       ]
     },
     {
@@ -136,11 +116,6 @@ window.PEELVERSE_DATA = {
           name: 'H₂O',
           formula: 'Nước tinh khiết',
           effect: 'Làm dung môi, giúp hòa tan và phân tán các thành phần.'
-        }
-        {
-          name: 'pH',
-          formula: '6,5 – 7,5',
-          effect: 'Dung môi hòa tan, pha loãng và hỗ trợ loại bỏ chất bẩn.'
         }
       ]
     },
@@ -164,11 +139,6 @@ window.PEELVERSE_DATA = {
           name: 'Eugenol',
           formula: 'C₁₀H₁₂O₂',
           effect: 'Tạo hương thơm, có tiềm năng kháng vi sinh vật.'
-        }
-         {
-          name: 'pH',
-          formula: '5,0 – 6,5',
-          effect: 'Tạo hương thơm, góp phần tạo mùi đặc trưng và có hoạt tính kháng vi sinh vật trong điều kiện phù hợp.'
         }
       ]
     }

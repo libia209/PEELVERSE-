@@ -16,14 +16,14 @@ window.PEELVERSE_DATA = {
   scienceIngredients: [
     {
       id: 'vo-cam',
-      name: 'Vỏ cam - Nồng độ pH 4,0 – 6,0',
+      name: 'Vỏ cam ',
       emoji: '🍊',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#EA580C',
       accentSoft: '#FFF3E8',
       image: 'assets/images/Uong-Nuoc-Vo-Cam-Gia.jpg',
       hotspot: { x: 25, y: 28 },
-      shortRole: 'Tạo mùi thơm cam tươi mát, hỗ trợ hòa tan vết bẩn dầu mỡ và chống oxy hóa.',
+      shortRole: 'Tạo mùi thơm cam tươi mát, hỗ trợ hòa tan vết bẩn dầu mỡ và chống oxy hóa.- Nồng độ pH 4,0 – 6,0',
       compounds: [
         {
           name: 'Limonene',
@@ -39,14 +39,14 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'vo-chanh',
-      name: 'Vỏ chanh: Nồng độ pH 3,5 – 5,5',
+      name: 'Vỏ chanh',
       emoji: '🍋',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#CA8A04',
       accentSoft: '#FEFCE8',
       image: 'assets/images/chanh.jpg',
       hotspot: { x: 76, y: 28 },
-      shortRole: 'Bổ sung axit tự nhiên giúp loại bỏ cặn khoáng, vết bẩn và tăng hương thơm thanh mát.',
+      shortRole: 'Bổ sung axit tự nhiên giúp loại bỏ cặn khoáng, vết bẩn và tăng hương thơm thanh mát. -  Nồng độ pH 3,5 – 5,5',
       compounds: [
         {
           name: 'Axit citric',
@@ -62,14 +62,14 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'vo-quyt',
-      name: 'Vỏ quýt: Nồng độ pH 3,5 – 5,5',
+      name: 'Vỏ quýt',
       emoji: '🍊',
       category: 'Vỏ trái cây họ cam quýt',
       accent: '#D97706',
       accentSoft: '#FFF7ED',
       image: 'assets/images/quyt.webp',
       hotspot: { x: 16, y: 56 },
-      shortRole: 'Giàu tinh dầu thơm tự nhiên giúp hòa tan dầu mỡ nhẹ và bổ sung hợp chất chống oxy hóa.',
+      shortRole: 'Giàu tinh dầu thơm tự nhiên giúp hòa tan dầu mỡ nhẹ và bổ sung hợp chất chống oxy hóa. -  Nồng độ pH 3,5 – 5,5',
       compounds: [
         {
           name: 'Limonene',
@@ -85,14 +85,14 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'giam-trang',
-      name: 'Giấm trắng: Nồng độ pH 2,0 – 3,0',
+      name: 'Giấm trắng',
       emoji: '🧪',
       category: 'Dung môi axit nhẹ',
       accent: '#0284C7',
       accentSoft: '#EFF8FF',
       image: 'assets/images/phan-biet-giam-tao-voi-cac-loai-giam-khac-11.jpg',
       hotspot: { x: 83, y: 54 },
-      shortRole: 'Tạo môi trường axit nhẹ hỗ trợ ngâm chiết và làm sạch cặn khoáng trên bề mặt.',
+      shortRole: 'Tạo môi trường axit nhẹ hỗ trợ ngâm chiết và làm sạch cặn khoáng trên bề mặt. -  Nồng độ pH 2,0 – 3,0',
       compounds: [
         {
           name: 'Axit axetic',
@@ -103,14 +103,14 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'nuoc',
-      name: 'Nước: Nồng độ pH 6,5 – 7,5',
+      name: 'Nước',
       emoji: '💧',
       category: 'Dung môi nền',
       accent: '#0EA5E9',
       accentSoft: '#F0F9FF',
       image: 'assets/images/photo-0-1509525360346.jpg',
       hotspot: { x: 78, y: 88 },
-      shortRole: 'Dung môi an toàn giúp hòa tan, cân bằng nồng độ và phân tán đều các thành phần.',
+      shortRole: 'Dung môi an toàn giúp hòa tan, cân bằng nồng độ và phân tán đều các thành phần. -  Nồng độ pH 6,5 – 7,5',
       compounds: [
         {
           name: 'H₂O',
@@ -121,14 +121,14 @@ window.PEELVERSE_DATA = {
     },
     {
       id: 'que',
-      name: 'Quế: Nồng độ pH 5,0 – 6,5',
+      name: 'Quế',
       emoji: '🌿',
       category: 'Thảo mộc tạo hương',
       accent: '#92400E',
       accentSoft: '#FEF3C7',
       image: 'assets/images/que1-16970152467671254041502 (1).webp',
       hotspot: { x: 26, y: 88 },
-      shortRole: 'Tạo hương thơm ấm áp đặc trưng giúp cân bằng mùi giấm và tăng tiềm năng kháng vi sinh vật.',
+      shortRole: 'Tạo hương thơm ấm áp đặc trưng giúp cân bằng mùi giấm và tăng tiềm năng kháng vi sinh vật. -  Nồng độ pH 5,0 – 6,5',
       compounds: [
         {
           name: 'Cinnamaldehyde',
